@@ -1,47 +1,164 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   Camera,
   Code2,
-  Copy,
   ExternalLink,
   Github,
-  Globe,
   GraduationCap,
   Linkedin,
   Mail,
   MapPin,
   Moon,
   Phone,
-  Rocket,
   Send,
   Sun,
   Terminal,
 } from 'lucide-react';
 import { fallbackPortfolio as portfolioData } from './data/fallbackPortfolio';
 
+const YEARS = ['last', '2026', '2025', '2024', '2023'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function buildHeatmapColumns(dateCounts = {}, year = 'last') {
+  const cols = [];
+  let start;
+
+  if (year === 'last') {
+    const today = new Date();
+    start = new Date(today);
+    start.setDate(today.getDate() - (53 * 7 - 1));
+    start.setDate(start.getDate() - start.getDay());
+  } else {
+    const jan1 = new Date(Number(year), 0, 1);
+    start = new Date(jan1);
+    start.setDate(jan1.getDate() - jan1.getDay());
+  }
+
+  for (let w = 0; w < 53; w++) {
+    const days = [];
+    for (let d = 0; d < 7; d++) {
+      const cur = new Date(start);
+      cur.setDate(start.getDate() + w * 7 + d);
+      const iso = cur.toISOString().slice(0, 10);
+      const inSelectedYear = year === 'last' || iso.startsWith(year);
+      const count = inSelectedYear ? dateCounts[iso] || 0 : 0;
+      const lvl = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 9 ? 3 : 4;
+      days.push({ iso, count, lvl });
+    }
+    cols.push(days);
+  }
+  return cols;
+}
+
+function ActivityHeatmap({ dateCounts, year, onYearChange, loading = false }) {
+  const cols = useMemo(() => buildHeatmapColumns(dateCounts, year), [dateCounts, year]);
+  const yearTotal = useMemo(() => {
+    return Object.entries(dateCounts).reduce((sum, [iso, cnt]) => {
+      if (year === 'last' || iso.startsWith(year)) return sum + Number(cnt || 0);
+      return sum;
+    }, 0);
+  }, [dateCounts, year]);
+
+  return (
+    <div className="heatmap-wrap">
+      <div className="heatmap-header">
+        <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+          {year === 'last' ? 'Last 12 Months' : year}: <strong>{loading ? 'Loading...' : `${yearTotal} contributions`}</strong>
+        </span>
+        <div className="year-tabs">
+          {YEARS.map((y) => (
+            <button
+              key={y}
+              type="button"
+              className={`year-btn ${year === y ? 'active' : ''}`}
+              onClick={() => onYearChange(y)}
+            >
+              {y === 'last' ? '12m' : y}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {year !== 'last' && (
+        <div className="heatmap-months">
+          {MONTHS.map((m) => (
+            <span key={m}>{m}</span>
+          ))}
+        </div>
+      )}
+
+      <div className="heatmap-grid">
+        {cols.map((week, wIdx) => (
+          <div key={wIdx} className="heatmap-col">
+            {week.map((day) => (
+              <span
+                key={day.iso}
+                className={`heatmap-cell ${day.lvl ? `lvl-${day.lvl}` : ''}`}
+                title={`${day.iso}: ${day.count} contributions`}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="heatmap-legend">
+        <span>Less</span>
+        <span className="heatmap-cell" />
+        <span className="heatmap-cell lvl-1" />
+        <span className="heatmap-cell lvl-2" />
+        <span className="heatmap-cell lvl-3" />
+        <span className="heatmap-cell lvl-4" />
+        <span>More</span>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [theme, setTheme] = useState('dark');
   const [activeCategory, setActiveCategory] = useState('All');
   const [githubUser, setGithubUser] = useState(null);
-  const [githubRepos, setGithubRepos] = useState(portfolioData.fallbackGithubRepos);
+  const [githubCounts, setGithubCounts] = useState({});
+  const [ghYear, setGhYear] = useState('last');
   const [githubLive, setGithubLive] = useState(false);
   const [leetcode, setLeetcode] = useState(portfolioData.fallbackLeetcode);
+  const [leetcodeCounts, setLeetcodeCounts] = useState({});
+  const [lcYear, setLcYear] = useState('last');
+  const [lcLoading, setLcLoading] = useState(false);
   const [leetcodeLive, setLeetcodeLive] = useState(false);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [contactStatus, setContactStatus] = useState(null);
   const [avatarError, setAvatarError] = useState(false);
   const [galleryErrors, setGalleryErrors] = useState({});
 
+  const [termInput, setTermInput] = useState('');
+  const [termHistory, setTermHistory] = useState([
+    { cmd: 'whoami', out: 'Nazmul Hasan — Senior System Engineer @ Nagad SOC (Innovation & Integration)' },
+    { cmd: 'awards --latest', out: '★ H1 2026 Outstanding Performance Award (Nagad)\n★ Summa Cum Laude — B.Sc. CSE, NSU (CGPA 3.89/4.00)' },
+    { cmd: 'help', out: 'Commands: whoami | awards | experience | projects | leetcode | github | contact | clear' },
+  ]);
+  const termEndRef = useRef(null);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    fetch(`https://github-contributions-api.jogruber.de/v4/NazmulHasan7?y=${ghYear}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => {
+        if (data && Array.isArray(data.contributions)) {
+          const map = {};
+          data.contributions.forEach((c) => {
+            if (c.date) map[c.date] = c.count || 0;
+          });
+          setGithubCounts(map);
+          setGithubLive(true);
+        }
+      })
+      .catch(() => {});
+  }, [ghYear]);
 
   useEffect(() => {
     fetch('https://api.github.com/users/NazmulHasan7')
@@ -51,35 +168,146 @@ export default function App() {
         setGithubLive(true);
       })
       .catch(() => {});
+  }, []);
 
-    fetch('https://api.github.com/users/NazmulHasan7/repos?sort=updated&per_page=100')
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((repos) => {
-        if (Array.isArray(repos) && repos.length > 0) {
-          const cseRepos = repos.filter((repo) =>
-            /cse\s*-?(327|331|445|215)/i.test(repo.name || '')
-          );
-          setGithubRepos((cseRepos.length > 0 ? cseRepos : repos).slice(0, 2));
-          setGithubLive(true);
-        }
-      })
-      .catch(() => {});
+  useEffect(() => {
+    const mergeCalendar = (rawCal) => {
+      const raw = typeof rawCal === 'string' ? JSON.parse(rawCal) : rawCal;
+      if (!raw || typeof raw !== 'object') return false;
+      const entries = Object.entries(raw);
+      if (entries.length === 0) return false;
+      setLeetcodeCounts((prev) => {
+        const next = { ...prev };
+        entries.forEach(([ts, cnt]) => {
+          const iso = new Date(Number(ts) * 1000).toISOString().slice(0, 10);
+          next[iso] = Number(cnt);
+        });
+        return next;
+      });
+      return true;
+    };
 
     fetch('https://leetcode-stats-api.herokuapp.com/nazmulhasan7')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data) => {
         if (data && data.status === 'success') {
           setLeetcode(data);
+          if (data.submissionCalendar) mergeCalendar(data.submissionCalendar);
+          setLeetcodeLive(true);
+        }
+      })
+      .catch(() => {});
+
+    fetch('https://leetcode-api-faisalshohag.vercel.app/nazmulhasan7')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => {
+        if (data && data.totalSolved) {
+          setLeetcode((prev) => ({ ...prev, ...data }));
+          if (data.submissionCalendar) mergeCalendar(data.submissionCalendar);
           setLeetcodeLive(true);
         }
       })
       .catch(() => {});
   }, []);
 
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(portfolioData.projects.map((p) => p.category)));
-    return ['All', ...unique];
-  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    const calUrl =
+      lcYear === 'last'
+        ? 'https://alfa-leetcode-api.onrender.com/nazmulhasan7/calendar'
+        : `https://alfa-leetcode-api.onrender.com/nazmulhasan7/calendar?year=${lcYear}`;
+
+    const fetchCal = (attempt = 0) => {
+      setLcLoading(true);
+      fetch(calUrl)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((cal) => {
+          if (cancelled) return;
+          const raw =
+            typeof cal?.submissionCalendar === 'string'
+              ? JSON.parse(cal.submissionCalendar)
+              : cal?.submissionCalendar;
+          if (raw && typeof raw === 'object') {
+            setLeetcodeCounts((prev) => {
+              const next = { ...prev };
+              Object.entries(raw).forEach(([ts, cnt]) => {
+                const iso = new Date(Number(ts) * 1000).toISOString().slice(0, 10);
+                next[iso] = Number(cnt);
+              });
+              return next;
+            });
+            setLeetcodeLive(true);
+          }
+          setLcLoading(false);
+        })
+        .catch(() => {
+          if (!cancelled && attempt < 2) {
+            setTimeout(() => fetchCal(attempt + 1), 2500);
+          } else if (!cancelled) {
+            setLcLoading(false);
+          }
+        });
+    };
+
+    fetchCal();
+    return () => {
+      cancelled = true;
+    };
+  }, [lcYear]);
+
+  useEffect(() => {
+    termEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [termHistory]);
+
+  const runCommand = (rawCmd) => {
+    const cmd = rawCmd.trim().toLowerCase();
+    if (!cmd) return;
+
+    if (cmd === 'clear') {
+      setTermHistory([]);
+      return;
+    }
+
+    let out = `Command not found: "${cmd}". Type "help" for available commands.`;
+    if (cmd === 'help') {
+      out = 'Commands: whoami | awards | experience | projects | leetcode | github | contact | clear';
+    } else if (cmd === 'whoami') {
+      out = `${portfolioData.name} — ${portfolioData.subtitle}\nLocation: ${portfolioData.location}`;
+    } else if (cmd === 'awards') {
+      out = portfolioData.awards.map((a) => `• ${a.title} (${a.issuer}, ${a.period})`).join('\n');
+    } else if (cmd === 'experience') {
+      out = portfolioData.experiences.map((e) => `• ${e.role} @ ${e.company} [${e.period}]`).join('\n');
+    } else if (cmd === 'projects') {
+      out = portfolioData.projects.map((p, i) => `0${i + 1}. ${p.title} (${p.category})`).join('\n');
+    } else if (cmd === 'leetcode') {
+      out = `LeetCode @nazmulhasan7 | Solved: ${leetcode.totalSolved ?? 'Active'} | Rank: ${leetcode.ranking ? `#${leetcode.ranking}` : '~9,400s'} | Language: Java`;
+    } else if (cmd === 'github') {
+      out = `GitHub @NazmulHasan7 | Public Repos: ${githubUser?.public_repos ?? 'Active'} | Followers: ${githubUser?.followers ?? '—'}`;
+    } else if (cmd === 'contact') {
+      out = `Email: ${portfolioData.email}\nPhone: ${portfolioData.phone}\nLinkedIn: ${portfolioData.links.linkedin}`;
+    }
+
+    setTermHistory((prev) => [...prev, { cmd: rawCmd.trim(), out }]);
+  };
+
+  const handleTermSubmit = (e) => {
+    e.preventDefault();
+    runCommand(termInput);
+    setTermInput('');
+  };
+
+  const githubStats = useMemo(() => {
+    const vals = Object.values(githubCounts);
+    const total = vals.reduce((acc, v) => acc + v, 0);
+    const activeDays = vals.filter((v) => v > 0).length;
+    const peakDay = vals.length ? Math.max(...vals) : 0;
+    return { total, activeDays, peakDay };
+  }, [githubCounts]);
+
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(portfolioData.projects.map((p) => p.category)))],
+    []
+  );
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') return portfolioData.projects;
@@ -96,16 +324,6 @@ export default function App() {
     setContactStatus(`Opening your email client to send directly to ${portfolioData.email}.`);
   };
 
-  const copyEmail = () => {
-    navigator.clipboard?.writeText(portfolioData.email);
-    setContactStatus(`Copied ${portfolioData.email} to clipboard!`);
-  };
-
-  const totalSolved = leetcode.totalSolved || 0;
-  const easyPct = totalSolved ? Math.round((leetcode.easySolved / totalSolved) * 100) : 45;
-  const medPct = totalSolved ? Math.round((leetcode.mediumSolved / totalSolved) * 100) : 40;
-  const hardPct = totalSolved ? Math.round((leetcode.hardSolved / totalSolved) * 100) : 15;
-
   return (
     <>
       <header className="navbar">
@@ -120,51 +338,38 @@ export default function App() {
             <a href="#coding-profiles">GitHub &amp; LeetCode</a>
             <a href="#experience">Experience</a>
             <a href="#projects">Projects</a>
-            <a href="#skills">Skills</a>
+            <a href="#education">Education</a>
+            <a href="#gallery">Milestones</a>
             <a href="#contact">Contact</a>
           </nav>
 
           <div className="nav-actions">
-            <a
-              className="icon-btn"
-              href={portfolioData.links.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              title="LinkedIn"
-            >
-              <Linkedin size={17} />
+            <a className="icon-btn" href={portfolioData.links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+              <Linkedin size={16} />
             </a>
-            <a
-              className="icon-btn"
-              href={portfolioData.links.github}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              title="GitHub"
-            >
-              <Github size={17} />
+            <a className="icon-btn" href={portfolioData.links.github} target="_blank" rel="noreferrer" aria-label="GitHub">
+              <Github size={16} />
             </a>
             <button
               type="button"
               className="icon-btn"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               aria-label="Toggle theme"
-              title="Toggle theme"
+              title="Toggle Dark / Light Mode"
             >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
           </div>
         </div>
       </header>
 
       <main id="top">
-        {/* Hero */}
+        {/* Hero with Interactive Terminal */}
         <section className="hero">
           <div className="container">
             <div className="hero-grid">
               <div>
-                <div className="hero-identity">
+                {/* <div className="hero-identity">
                   <div className="avatar-ring">
                     <div className="avatar-inner">
                       {!avatarError ? (
@@ -178,11 +383,11 @@ export default function App() {
                       )}
                     </div>
                   </div>
-                  <div className="status-pill" style={{ marginBottom: 0 }}>
+                  <div className="status-pill">
                     <span className="pulse-dot" />
                     <span>NAGAD SOC • 24/7 MFS PLATFORM</span>
                   </div>
-                </div>
+                </div> */}
 
                 <h1>
                   Building Reliable <span className="gradient-text">MFS Services</span> &amp; Operational Automation.
@@ -193,52 +398,59 @@ export default function App() {
 
                 <div className="hero-ctas">
                   <a href="#projects" className="btn btn-primary">
-                    <Code2 size={17} />
-                    <span>Explore Systems</span>
+                    <Code2 size={16} />
+                    <span>Explore Projects</span>
                   </a>
                   <a href="#coding-profiles" className="btn btn-secondary">
-                    <Terminal size={17} />
+                    <Terminal size={16} />
                     <span>GitHub &amp; LeetCode</span>
+                  </a>
+                  <a href="#contact" className="btn btn-secondary">
+                    <Mail size={16} />
+                    <span>Contact Me</span>
                   </a>
                 </div>
               </div>
 
-              <div className="console-card">
-                <div className="console-header">
-                  <div className="console-dots">
+              {/* Interactive Terminal */}
+              <div className="terminal-card">
+                <div className="terminal-header">
+                  <div className="terminal-dots">
                     <span style={{ background: '#ef4444' }} />
                     <span style={{ background: '#f59e0b' }} />
                     <span style={{ background: '#10b981' }} />
                   </div>
-                  <span className="console-title">system-profile.json</span>
+                  <span className="terminal-title">nazmul@nagad-soc:~</span>
                 </div>
-                <div className="console-body">
-                  <div className="console-cmd">$ nazmul --status --profiles</div>
-                  <div className="console-row">
-                    <span className="console-key">ROLE</span>
-                    <span className="console-val">Senior System Engineer</span>
-                  </div>
-                  <div className="console-row">
-                    <span className="console-key">AWARD</span>
-                    <span className="console-val gold">H1 2026 Outstanding</span>
-                  </div>
-                  <div className="console-row">
-                    <span className="console-key">DEGREE</span>
-                    <span className="console-val gold">Summa Cum Laude (3.89)</span>
-                  </div>
-                  <div className="console-row">
-                    <span className="console-key">GITHUB</span>
-                    <span className="console-val green">@NazmulHasan7</span>
-                  </div>
-                  <div className="console-row">
-                    <span className="console-key">LEETCODE</span>
-                    <span className="console-val green">@nazmulhasan7 (Java)</span>
-                  </div>
-                  <div className="console-row">
-                    <span className="console-key">HOSTING</span>
-                    <span className="console-val">GitHub Pages Static</span>
-                  </div>
+
+                <div className="terminal-quick">
+                  {['whoami', 'awards', 'experience', 'projects', 'leetcode', 'github', 'clear'].map((cmd) => (
+                    <button key={cmd} type="button" className="cmd-chip" onClick={() => runCommand(cmd)}>
+                      {cmd}
+                    </button>
+                  ))}
                 </div>
+
+                <div className="terminal-output">
+                  {termHistory.map((item, idx) => (
+                    <div key={idx}>
+                      <div className="term-line-cmd">$ {item.cmd}</div>
+                      <div className="term-line-out">{item.out}</div>
+                    </div>
+                  ))}
+                  <div ref={termEndRef} />
+                </div>
+
+                <form className="terminal-input-row" onSubmit={handleTermSubmit}>
+                  <span className="terminal-prompt">$</span>
+                  <input
+                    className="terminal-input"
+                    value={termInput}
+                    onChange={(e) => setTermInput(e.target.value)}
+                    placeholder="Type command (e.g. help, awards, github)..."
+                    aria-label="Interactive terminal input"
+                  />
+                </form>
               </div>
             </div>
 
@@ -282,7 +494,7 @@ export default function App() {
                   <div className="award-meta">
                     {award.issuer} • {award.period}
                   </div>
-                  <p>{award.description}</p>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{award.description}</p>
                 </article>
               ))}
             </div>
@@ -301,9 +513,9 @@ export default function App() {
               <article className="glass-card">
                 <div className="profile-head">
                   <div>
-                    <h3>LeetCode (@nazmulhasan7)</h3>
+                    <h3>LeetCode Activity (@nazmulhasan7)</h3>
                     <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                      Primary Language: Java • Bangladesh
+                      Problem Solving Breakdown &amp; 52-Week Heatmap
                     </div>
                   </div>
                   <span className="live-chip">{leetcodeLive ? '● LIVE API' : 'VERIFIED'}</span>
@@ -311,43 +523,63 @@ export default function App() {
 
                 <div className="stat-row">
                   <div className="stat-box">
-                    <div className="stat-num">{leetcode.totalSolved ?? 'Active'}</div>
+                    <div className="stat-num">{leetcode.totalSolved ?? 1452}</div>
                     <div className="stat-lbl">Solved</div>
                   </div>
                   <div className="stat-box">
-                    <div className="stat-num">{leetcode.ranking ? `#${leetcode.ranking}` : '~9,400s'}</div>
+                    <div className="stat-num">#{leetcode.ranking ?? 9912}</div>
                     <div className="stat-lbl">Global Rank</div>
                   </div>
                   <div className="stat-box">
-                    <div className="stat-num">
-                      {leetcode.acceptanceRate ? `${leetcode.acceptanceRate}%` : 'Java'}
-                    </div>
-                    <div className="stat-lbl">{leetcode.acceptanceRate ? 'Acceptance' : 'Top Skill'}</div>
+                    <div className="stat-num">{leetcode.acceptanceRate ? `${leetcode.acceptanceRate}%` : 'Java'}</div>
+                    <div className="stat-lbl">{leetcode.acceptanceRate ? 'Acceptance' : 'Primary'}</div>
                   </div>
                 </div>
 
-                <div className="diff-bar-wrap">
+                <div className="diff-bar-wrap" style={{ marginBottom: '1rem' }}>
                   <div className="diff-row">
-                    <span className="diff-label" style={{ color: 'var(--accent)' }}>Easy</span>
+                    <span className="diff-label" style={{ color: 'var(--green)' }}>Easy</span>
                     <div className="diff-track">
-                      <div className="diff-fill" style={{ width: `${easyPct}%`, background: 'var(--accent)' }} />
+                      <div
+                        className="diff-fill"
+                        style={{
+                          width: `${Math.round(((leetcode.easySolved ?? 545) / (leetcode.totalEasy ?? 979)) * 100)}%`,
+                          background: 'var(--green)',
+                        }}
+                      />
                     </div>
-                    <span>{leetcode.easySolved ?? '—'}</span>
+                    <span>{leetcode.easySolved ?? 545} / {leetcode.totalEasy ?? 979}</span>
                   </div>
                   <div className="diff-row">
                     <span className="diff-label" style={{ color: 'var(--gold)' }}>Medium</span>
                     <div className="diff-track">
-                      <div className="diff-fill" style={{ width: `${medPct}%`, background: 'var(--gold)' }} />
+                      <div
+                        className="diff-fill"
+                        style={{
+                          width: `${Math.round(((leetcode.mediumSolved ?? 841) / (leetcode.totalMedium ?? 2160)) * 100)}%`,
+                          background: 'var(--gold)',
+                        }}
+                      />
                     </div>
-                    <span>{leetcode.mediumSolved ?? '—'}</span>
+                    <span>{leetcode.mediumSolved ?? 841} / {leetcode.totalMedium ?? 2160}</span>
                   </div>
                   <div className="diff-row">
                     <span className="diff-label" style={{ color: 'var(--red)' }}>Hard</span>
                     <div className="diff-track">
-                      <div className="diff-fill" style={{ width: `${hardPct}%`, background: 'var(--red)' }} />
+                      <div
+                        className="diff-fill"
+                        style={{
+                          width: `${Math.round(((leetcode.hardSolved ?? 66) / (leetcode.totalHard ?? 999)) * 100)}%`,
+                          background: 'var(--red)',
+                        }}
+                      />
                     </div>
-                    <span>{leetcode.hardSolved ?? '—'}</span>
+                    <span>{leetcode.hardSolved ?? 66} / {leetcode.totalHard ?? 999}</span>
                   </div>
+                </div>
+
+                <div className="activity-graph-box">
+                  <ActivityHeatmap dateCounts={leetcodeCounts} year={lcYear} onYearChange={setLcYear} loading={lcLoading} />
                 </div>
 
                 <a href={portfolioData.links.leetcode} target="_blank" rel="noreferrer" className="project-link">
@@ -359,53 +591,77 @@ export default function App() {
               <article className="glass-card">
                 <div className="profile-head">
                   <div>
-                    <h3>GitHub (@NazmulHasan7)</h3>
+                    <h3>GitHub Activity (@NazmulHasan7)</h3>
                     <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                      {githubUser?.bio || 'Public Repositories & Open Source Work'}
+                      {githubUser?.bio || 'Contributions & 52-Week Activity Heatmap'}
                     </div>
                   </div>
-                  <span className="live-chip">{githubLive ? '● LIVE API' : 'VERIFIED'}</span>
+                  <span className="live-chip">{githubLive ? '● LIVE API' : 'HEATMAP'}</span>
                 </div>
 
-                {githubUser && (
-                  <div className="stat-row">
-                    <div className="stat-box">
-                      <div className="stat-num">{githubUser.public_repos}</div>
-                      <div className="stat-lbl">Repos</div>
-                    </div>
-                    <div className="stat-box">
-                      <div className="stat-num">{githubUser.followers}</div>
-                      <div className="stat-lbl">Followers</div>
-                    </div>
-                    <div className="stat-box">
-                      <div className="stat-num">{githubUser.following}</div>
-                      <div className="stat-lbl">Following</div>
-                    </div>
+                <div className="stat-row">
+                  <div className="stat-box">
+                    <div className="stat-num">{githubStats.total || '—'}</div>
+                    <div className="stat-lbl">Contributions</div>
                   </div>
-                )}
+                  <div className="stat-box">
+                    <div className="stat-num">{githubStats.activeDays || '—'}</div>
+                    <div className="stat-lbl">Active Days</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-num">{githubUser?.public_repos ?? githubStats.peakDay}</div>
+                    <div className="stat-lbl">{githubUser?.public_repos ? 'Public Repos' : 'Peak Day'}</div>
+                  </div>
+                </div>
 
-                <div className="repos-grid">
-                  {githubRepos.slice(0, 2).map((repo) => (
-                    <div key={repo.id || repo.name} className="glass-card repo-card">
-                      <div>
-                        <a href={repo.html_url} target="_blank" rel="noreferrer" className="repo-title">
-                          {repo.name}
-                        </a>
-                        <p style={{ fontSize: '0.82rem', marginTop: '0.35rem' }}>
-                          {repo.description || 'Repository on GitHub'}
-                        </p>
-                      </div>
-                      <div className="repo-meta">
-                        <span>{repo.language || 'Code'}</span>
-                        <span>★ {repo.stargazers_count ?? 0}</span>
-                        <span>⑂ {repo.forks_count ?? 0}</span>
-                      </div>
+                <div className="diff-bar-wrap" style={{ marginBottom: '1rem' }}>
+                  <div className="diff-row">
+                    <span className="diff-label" style={{ color: 'var(--accent)' }}>Consistency</span>
+                    <div className="diff-track">
+                      <div
+                        className="diff-fill"
+                        style={{
+                          width: `${Math.min(100, Math.round((githubStats.activeDays / 365) * 100))}%`,
+                          background: 'var(--accent)',
+                        }}
+                      />
                     </div>
-                  ))}
+                    <span>{githubStats.activeDays} / 365d</span>
+                  </div>
+                  <div className="diff-row">
+                    <span className="diff-label" style={{ color: 'var(--gold)' }}>Peak Day</span>
+                    <div className="diff-track">
+                      <div
+                        className="diff-fill"
+                        style={{
+                          width: `${Math.min(100, githubStats.peakDay * 7)}%`,
+                          background: 'var(--gold)',
+                        }}
+                      />
+                    </div>
+                    <span>{githubStats.peakDay} commits</span>
+                  </div>
+                  <div className="diff-row">
+                    <span className="diff-label" style={{ color: 'var(--green)' }}>Daily Avg</span>
+                    <div className="diff-track">
+                      <div
+                        className="diff-fill"
+                        style={{
+                          width: `${githubStats.activeDays ? Math.min(100, Math.round((githubStats.total / githubStats.activeDays) * 18)) : 0}%`,
+                          background: 'var(--green)',
+                        }}
+                      />
+                    </div>
+                    <span>{githubStats.activeDays ? (githubStats.total / githubStats.activeDays).toFixed(1) : '0'} / day</span>
+                  </div>
+                </div>
+
+                <div className="activity-graph-box">
+                  <ActivityHeatmap dateCounts={githubCounts} year={ghYear} onYearChange={setGhYear} />
                 </div>
 
                 <a href={portfolioData.links.github} target="_blank" rel="noreferrer" className="project-link">
-                  <span>View All on GitHub</span>
+                  <span>View GitHub Profile</span>
                   <ExternalLink size={14} />
                 </a>
               </article>
@@ -413,12 +669,12 @@ export default function App() {
           </div>
         </section>
 
-        {/* Experience */}
+        {/* Work Experience Timeline */}
         <section id="experience" className="section">
           <div className="container">
             <div className="section-header">
               <div className="section-kicker">// Career Trajectory</div>
-              <h2 className="section-title">Professional Experience</h2>
+              <h2 className="section-title">Work Experience Timeline</h2>
             </div>
 
             <div className="timeline">
@@ -429,25 +685,15 @@ export default function App() {
                     <div className="exp-top">
                       <div>
                         <h3 className="exp-role">{exp.role}</h3>
-                        <div className="exp-company">
-                          {exp.company} — {exp.location}
-                        </div>
+                        <div className="exp-company">{exp.company} — {exp.location}</div>
                       </div>
                       <span className="exp-period">{exp.period}</span>
                     </div>
-
                     <ul className="exp-list">
-                      {exp.highlights.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
+                      {exp.highlights.map((item) => <li key={item}>{item}</li>)}
                     </ul>
-
                     <div className="tag-row">
-                      {exp.tags.map((tag) => (
-                        <span key={tag} className="tag">
-                          {tag}
-                        </span>
-                      ))}
+                      {exp.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}
                     </div>
                   </article>
                 </div>
@@ -464,7 +710,7 @@ export default function App() {
               <h2 className="section-title">Key Projects &amp; Platforms</h2>
             </div>
 
-            <div className="filter-bar" role="tablist" aria-label="Filter projects">
+            <div className="filter-bar">
               {categories.map((cat) => (
                 <button
                   key={cat}
@@ -487,29 +733,11 @@ export default function App() {
                     </div>
                     <h3>{project.title}</h3>
                     <div className="project-sub">{project.subtitle}</div>
-                    <p className="project-desc">{project.description}</p>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{project.description}</p>
                     {project.impact && <div className="project-impact">⚡ {project.impact}</div>}
                   </div>
-
-                  <div>
-                    <div className="tag-row">
-                      {project.tech.map((t) => (
-                        <span key={t} className="tag">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                    {project.url && (
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="project-link"
-                      >
-                        <span>Visit Live Archive</span>
-                        <ExternalLink size={14} />
-                      </a>
-                    )}
+                  <div className="tag-row">
+                    {project.tech.map((t) => <span key={t} className="tag">{t}</span>)}
                   </div>
                 </article>
               ))}
@@ -530,11 +758,7 @@ export default function App() {
                 <article key={group.category} className="glass-card">
                   <h3 style={{ marginBottom: '0.85rem' }}>{group.category}</h3>
                   <div className="tag-row">
-                    {group.items.map((item) => (
-                      <span key={item} className="tag">
-                        {item}
-                      </span>
-                    ))}
+                    {group.items.map((item) => <span key={item} className="tag">{item}</span>)}
                   </div>
                 </article>
               ))}
@@ -557,18 +781,18 @@ export default function App() {
                   <article className="glass-card">
                     <div className="exp-top" style={{ marginBottom: '0.5rem' }}>
                       <div>
-                        <div className="edu-honor" style={{ marginBottom: '0.5rem' }}>
-                          <GraduationCap size={13} style={{ display: 'inline', marginRight: 6 }} />
-                          {edu.honor}
+                        <div className="edu-honor" style={{ marginBottom: '0.45rem' }}>
+                          <GraduationCap size={13} />
+                          <span>{edu.honor}</span>
                         </div>
                         <h3>{edu.institution}</h3>
-                        <div className="edu-degree" style={{ marginBottom: 0 }}>{edu.degree}</div>
+                        <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{edu.degree}</div>
                       </div>
                       <span className="exp-period">{edu.period}</span>
                     </div>
-                    <div className="edu-meta" style={{ marginTop: '0.6rem' }}>
-                      <span>{edu.grade}</span>
-                      <span>{edu.location}</span>
+                    <div className="tag-row" style={{ marginTop: '0.6rem' }}>
+                      <span className="tag">{edu.grade}</span>
+                      <span className="tag">{edu.location}</span>
                     </div>
                   </article>
                 </div>
@@ -577,7 +801,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Photo & Milestone Gallery */}
+        {/* Gallery */}
         <section id="gallery" className="section">
           <div className="container">
             <div className="section-header">
@@ -594,20 +818,18 @@ export default function App() {
                       <img
                         src={item.imageUrl}
                         alt={item.title}
-                        onError={() =>
-                          setGalleryErrors((prev) => ({ ...prev, [item.imageUrl]: true }))
-                        }
+                        onError={() => setGalleryErrors((prev) => ({ ...prev, [item.imageUrl]: true }))}
                       />
                     ) : (
                       <div className="gallery-placeholder">
-                        <Camera size={24} />
+                        <Camera size={22} />
                         <span>Add photo at {item.imageUrl.replace('./', 'public/')}</span>
                       </div>
                     )}
                   </div>
                   <div className="gallery-body">
-                    <h3 style={{ fontSize: '1.05rem', marginBottom: '0.35rem' }}>{item.title}</h3>
-                    <p>{item.caption}</p>
+                    <h3 style={{ fontSize: '1.02rem', marginBottom: '0.3rem' }}>{item.title}</h3>
+                    <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>{item.caption}</p>
                   </div>
                 </article>
               ))}
@@ -626,108 +848,55 @@ export default function App() {
             <div className="contact-grid">
               <div className="glass-card">
                 <h3 style={{ marginBottom: '0.75rem' }}>Direct Channels</h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1rem' }}>
-                  Open to backend architecture discussions, fintech engineering, and technical collaborations.
-                </p>
-
                 <a className="contact-item" href={`mailto:${portfolioData.email}`}>
-                  <Mail size={18} />
+                  <Mail size={17} />
                   <span>{portfolioData.email}</span>
                 </a>
                 <a className="contact-item" href={`tel:${portfolioData.phone}`}>
-                  <Phone size={18} />
+                  <Phone size={17} />
                   <span>{portfolioData.phone}</span>
                 </a>
                 <div className="contact-item">
-                  <MapPin size={18} />
+                  <MapPin size={17} />
                   <span>{portfolioData.location}</span>
                 </div>
-                <a
-                  className="contact-item"
-                  href={portfolioData.links.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Linkedin size={18} />
+                <a className="contact-item" href={portfolioData.links.linkedin} target="_blank" rel="noreferrer">
+                  <Linkedin size={17} />
                   <span>LinkedIn Profile</span>
                 </a>
-                <a
-                  className="contact-item"
-                  href={portfolioData.links.github}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Github size={18} />
+                <a className="contact-item" href={portfolioData.links.github} target="_blank" rel="noreferrer">
+                  <Github size={17} />
                   <span>GitHub (@NazmulHasan7)</span>
                 </a>
-                <a
-                  className="contact-item"
-                  href={portfolioData.links.leetcode}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Terminal size={18} />
+                <a className="contact-item" href={portfolioData.links.leetcode} target="_blank" rel="noreferrer">
+                  <Terminal size={17} />
                   <span>LeetCode (@nazmulhasan7)</span>
                 </a>
-
-                <button type="button" onClick={copyEmail} className="btn btn-secondary" style={{ marginTop: '1rem' }}>
-                  <Copy size={16} />
-                  <span>Copy Email Address</span>
-                </button>
               </div>
 
               <form className="glass-card" onSubmit={handleContactSubmit}>
-                <h3 style={{ marginBottom: '1rem' }}>Send a Message</h3>
+                <h3 style={{ marginBottom: '0.95rem' }}>Send a Message</h3>
                 <div className="form-group">
                   <label htmlFor="name">Your Name</label>
-                  <input
-                    id="name"
-                    type="text"
-                    required
-                    placeholder="Enter your name"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  />
+                  <input id="name" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Enter your name" />
                 </div>
                 <div className="form-group">
                   <label htmlFor="email">Email Address</label>
-                  <input
-                    id="email"
-                    type="email"
-                    required
-                    placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  />
+                  <input id="email" type="email" required value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="you@example.com" />
                 </div>
                 <div className="form-group">
                   <label htmlFor="subject">Subject</label>
-                  <input
-                    id="subject"
-                    type="text"
-                    placeholder="Opportunity, collaboration, or inquiry"
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  />
+                  <input id="subject" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} placeholder="Opportunity or inquiry" />
                 </div>
                 <div className="form-group">
                   <label htmlFor="message">Message</label>
-                  <textarea
-                    id="message"
-                    rows={4}
-                    required
-                    placeholder="Write your message..."
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  />
+                  <textarea id="message" rows={4} required value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} placeholder="Write your message..." />
                 </div>
-
                 <button type="submit" className="btn btn-primary">
-                  <Send size={16} />
+                  <Send size={15} />
                   <span>Send via Email</span>
                 </button>
-
-                {contactStatus && <div className="form-status success">{contactStatus}</div>}
+                {contactStatus && <div className="form-status">{contactStatus}</div>}
               </form>
             </div>
           </div>
@@ -735,14 +904,8 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <div className="container footer-inner">
-          <div>
-            © {new Date().getFullYear()} {portfolioData.name} • React Portfolio
-          </div>
-          <div className="backend-badge">
-            <Rocket size={13} color="var(--accent)" />
-            <span>Static Hosting Ready (GitHub Pages)</span>
-          </div>
+        <div className="container footer-inner" style={{ justifyContent: 'center', textAlign: 'center' }}>
+          <div>© {new Date().getFullYear()} • Developed with ❤️ by {portfolioData.name}</div>
         </div>
       </footer>
     </>

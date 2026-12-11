@@ -56,14 +56,15 @@ export const fallbackPortfolio = {
   ],
   fallbackLeetcode: {
     status: 'fallback',
-    ranking: '~9,400s',
-    totalSolved: null,
-    easySolved: null,
-    mediumSolved: null,
-    hardSolved: null,
+    ranking: 9912,
+    totalSolved: 1452,
+    easySolved: 545,
+    totalEasy: 979,
+    mediumSolved: 841,
+    totalMedium: 2160,
+    hardSolved: 66,
+    totalHard: 999,
     acceptanceRate: null,
-    primaryLanguage: 'Java',
-    location: 'Bangladesh',
   },
   awards: [
     {
