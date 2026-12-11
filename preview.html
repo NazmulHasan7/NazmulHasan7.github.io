@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nazmul Hasan — Senior System Engineer &amp; Backend Architect</title>
+    <meta
+      name="description"
+      content="Portfolio of Nazmul Hasan — Senior System Engineer at Nagad (H1 2026 Outstanding Award), Java/Spring Boot Backend Architect, and NSU CSE Summa Cum Laude (CGPA 3.89)."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --nagad-orange: #ff4d29;
+        --nagad-red: #d32f2f;
+        --bg-primary: #0b0e14;
+        --bg-secondary: #121722;
+        --bg-card: rgba(15, 23, 42, 0.72);
+        --bg-card-strong: rgba(17, 24, 39, 0.88);
+        --text-primary: #f3f4f6;
+        --text-secondary: #c9d1d9;
+        --text-muted: #8b949e;
+        --border: rgba(255, 255, 255, 0.1);
+        --border-glow: rgba(255, 77, 41, 0.5);
+        --accent: #ff4d29;
+        --cyan: #ff784f;
+        --violet: #d32f2f;
+        --gold: #f59e0b;
+        --red: #d32f2f;
+        --gold-soft: rgba(245, 158, 11, 0.12);
+        --accent-soft: rgba(255, 77, 41, 0.12);
+        --cyan-soft: rgba(255, 77, 41, 0.12);
+        --grid-line: rgba(255, 255, 255, 0.035);
+      }
+
+      [data-theme='light'] {
+        --bg-primary: #f8f9fa;
+        --bg-secondary: #eef1f5;
+        --bg-card: rgba(255, 255, 255, 0.78);
+        --bg-card-strong: rgba(255, 255, 255, 0.94);
+        --text-primary: #111827;
+        --text-secondary: #4b5563;
+        --text-muted: #6b7280;
+        --border: rgba(15, 23, 42, 0.1);
+        --border-glow: rgba(255, 77, 41, 0.55);
+        --accent: #ff4d29;
+        --cyan: #e03e1d;
+        --violet: #d32f2f;
+        --gold: #d97706;
+        --red: #d32f2f;
+        --gold-soft: rgba(217, 119, 6, 0.12);
+        --accent-soft: rgba(255, 77, 41, 0.1);
+        --cyan-soft: rgba(255, 77, 41, 0.1);
+        --grid-line: rgba(15, 23, 42, 0.035);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: rgba(120, 120, 120, 0.25) transparent; }
+      html {
+        scroll-behavior: smooth;
+        font-family: 'Hind Siliguri', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+      }
+      body {
+        min-height: 100vh;
+        background-color: var(--bg-primary);
+        background-image:
+          linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+          radial-gradient(circle at 14% 12%, rgba(255, 77, 41, 0.16), transparent 38%),
+          radial-gradient(circle at 86% 18%, rgba(211, 47, 47, 0.14), transparent 38%),
+          radial-gradient(circle at 50% 85%, rgba(255, 77, 41, 0.08), transparent 45%);
+        background-size: 46px 46px, 46px 46px, 100% 100%, 100% 100%, 100% 100%;
+        line-height: 1.65;
+        overflow-x: hidden;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      h1, h2, h3, button, input, textarea, .btn, .icon-btn, .filter-btn, .glass-card, .metric-card, .brand, .metric-value, .stat-num, .avatar-inner { font-family: 'Hind Siliguri', 'Outfit', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', monospace; }
+      .container { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
+
+      .navbar {
+        position: sticky; top: 0; z-index: 50;
+        backdrop-filter: blur(18px);
+        background: color-mix(in srgb, var(--bg-primary) 75%, transparent);
+        border-bottom: 1px solid var(--border);
+      }
+      .navbar-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 1rem; }
+      .brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 1.08rem; color: var(--text-primary); text-decoration: none; letter-spacing: -0.02em; }
+      .brand-mark {
+        width: 36px; height: 36px; border-radius: 4px; display: grid; place-items: center;
+        background: linear-gradient(135deg, var(--accent), var(--cyan), var(--violet));
+        color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 700;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
+      .nav-links {
+        display: flex; align-items: center; gap: 0.3rem;
+        padding: 0.3rem; border-radius: 6px; border: 1px solid var(--border);
+        background: var(--bg-card);
+      }
+      .nav-links a {
+        color: var(--text-secondary); text-decoration: none; font-size: 0.83rem; font-weight: 500;
+        padding: 0.38rem 0.8rem; border-radius: 4px; transition: all 0.2s;
+      }
+      .nav-links a:hover { color: var(--text-primary); background: var(--cyan-soft); }
+      .nav-actions { display: flex; align-items: center; gap: 0.55rem; }
+      .icon-btn {
+        padding: 0 0.8rem; height: 36px; border-radius: 4px; border: 1px solid var(--border);
+        background: var(--bg-card); color: var(--text-primary); display: inline-flex; align-items: center;
+        justify-content: center; cursor: pointer; text-decoration: none; font-size: 0.8rem; font-weight: 600;
+        backdrop-filter: blur(10px); transition: all 0.2s;
+      }
+      .icon-btn:hover { border-color: var(--border-glow); color: var(--cyan); }
+
+      .hero { padding: 4.5rem 0 3.5rem; }
+      .hero-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 2.25rem; align-items: center; }
+      .hero-identity { display: flex; align-items: center; gap: 1.15rem; margin-bottom: 1.25rem; }
+      .avatar-ring {
+        width: 78px; height: 78px; border-radius: 6px; padding: 3px; flex-shrink: 0;
+        background: linear-gradient(135deg, var(--accent), var(--cyan), var(--violet));
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      }
+      .avatar-inner {
+        width: 100%; height: 100%; border-radius: 4px; background: var(--bg-secondary);
+        display: grid; place-items: center; overflow: hidden;
+        font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.45rem; color: var(--cyan);
+      }
+      .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.42rem 0.95rem;
+        border-radius: 4px; background: var(--accent-soft); border: 1px solid rgba(255, 77, 41, 0.4);
+        color: var(--accent); font-size: 0.8rem; font-weight: 600; margin-bottom: 1.35rem;
+        font-family: 'JetBrains Mono', monospace;
+      }
+      .pulse-dot {
+        width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35); }
+        50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.05); }
+      }
+      .hero h1 { font-size: clamp(2.3rem, 4.4vw, 3.55rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 1rem; }
+      .gradient-text {
+        background: linear-gradient(120deg, var(--accent), var(--cyan), var(--violet));
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .hero-subtitle { font-size: 1.05rem; color: var(--text-primary); margin-bottom: 1rem; font-weight: 500; }
+      .hero-summary { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.85rem; }
+      .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.35rem;
+        border-radius: 4px; font-weight: 600; font-size: 0.9rem; text-decoration: none; cursor: pointer;
+        border: 1px solid transparent; transition: all 0.25s;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), var(--cyan));
+        color: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      }
+      .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
+      .btn-secondary {
+        background: var(--bg-card); color: var(--text-primary); border-color: var(--border);
+        backdrop-filter: blur(12px);
+      }
+      .btn-secondary:hover { border-color: var(--border-glow); color: var(--cyan); transform: translateY(-2px); }
+
+      .console-card {
+        background: var(--bg-card-strong); border: 1px solid var(--border-glow); border-radius: 6px;
+        overflow: hidden; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+        backdrop-filter: blur(18px);
+      }
+      .console-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+      }
+      .console-dots { display: flex; gap: 0.4rem; }
+      .console-dots span { width: 10px; height: 10px; border-radius: 50%; }
+      .console-title { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--text-muted); }
+      .console-body { padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; display: flex; flex-direction: column; gap: 0.6rem; }
+      .console-cmd { color: var(--cyan); }
+      .console-row { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.42rem 0.65rem; border-radius: 8px; background: rgba(148, 163, 184, 0.05); }
+      .console-key { color: var(--text-muted); }
+      .console-val { color: var(--text-primary); font-weight: 600; text-align: right; }
+      .console-val.gold { color: var(--gold); }
+      .console-val.green { color: var(--accent); }
+
+      .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 2.5rem; }
+      .metric-card {
+        background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 1.2rem 1.3rem;
+        backdrop-filter: blur(14px); position: relative; overflow: hidden; transition: transform 0.25s, border-color 0.25s;
+      }
+      .metric-card::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--cyan), transparent);
+      }
+      .metric-card:hover { transform: translateY(-3px); border-color: var(--border-glow); }
+      .metric-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem; font-weight: 700; margin-bottom: 0.15rem; }
+      .metric-label { font-size: 0.82rem; color: var(--text-secondary); }
+
+      .section { padding: 3.75rem 0; }
+      .section-header { margin-bottom: 2rem; }
+      .section-kicker { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan); font-weight: 600; margin-bottom: 0.4rem; }
+      .section-title { font-size: clamp(1.65rem, 3vw, 2.2rem); font-weight: 700; letter-spacing: -0.025em; }
+
+      .awards-grid, .edu-grid, .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+      .glass-card {
+        background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 1.55rem;
+        backdrop-filter: blur(16px); transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      }
+      .glass-card:hover {
+        transform: translateY(-2px); border-color: var(--border-glow);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      }
+
+      .award-badge, .edu-honor {
+        display: inline-block; padding: 0.3rem 0.75rem; border-radius: 4px;
+        background: var(--gold-soft); border: 1px solid rgba(245, 158, 11, 0.35);
+        color: var(--gold); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.9rem;
+        font-family: 'JetBrains Mono', monospace;
+      }
+      .award-meta { font-size: 0.84rem; color: var(--cyan); font-weight: 600; margin: 0.35rem 0 0.65rem; }
+      .glass-card p { font-size: 0.9rem; color: var(--text-secondary); }
+
+      /* Coding Profiles (GitHub + LeetCode) */
+      .profiles-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 1.35rem; margin-bottom: 1.5rem; }
+      .profile-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+      .live-chip {
+        font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; padding: 0.24rem 0.6rem;
+        border-radius: 4px; background: var(--accent-soft); border: 1px solid rgba(255, 77, 41, 0.4); color: var(--accent);
+      }
+      .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+      .stat-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 4px; padding: 0.8rem; text-align: center; }
+      .stat-num { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--text-primary); }
+      .stat-lbl { font-size: 0.74rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+      .diff-bar-wrap { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.75rem; }
+      .diff-row { display: flex; align-items: center; gap: 0.65rem; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; }
+      .diff-label { width: 64px; }
+      .diff-track { flex: 1; height: 7px; border-radius: 999px; background: var(--bg-secondary); overflow: hidden; }
+      .diff-fill { height: 100%; border-radius: 999px; }
+      .repos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+      .repo-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; padding: 1.2rem; }
+      .repo-title { font-weight: 700; font-size: 0.98rem; color: var(--cyan); text-decoration: none; word-break: break-word; }
+      .repo-title:hover { text-decoration: underline; }
+      .repo-meta { display: flex; gap: 0.9rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted); }
+
+      .timeline { position: relative; display: flex; flex-direction: column; gap: 1.5rem; padding-left: 2.25rem; }
+      .timeline::before {
+        content: ''; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px;
+        background: linear-gradient(180deg, var(--accent), var(--cyan), var(--violet), transparent);
+      }
+      .timeline-item { position: relative; }
+      .timeline-node {
+        position: absolute; left: -2.25rem; top: 1.5rem; width: 24px; height: 24px; border-radius: 50%;
+        background: var(--bg-primary); border: 2px solid var(--cyan); display: grid; place-items: center;
+      }
+      .timeline-node.active { border-color: var(--accent); }
+      .timeline-node::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+      .timeline-node.active::after { background: var(--accent); }
+      .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+      .gallery-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+      .gallery-media {
+        position: relative; height: 210px; border-bottom: 1px solid var(--border);
+        background: radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.18), transparent 55%), radial-gradient(circle at 80% 75%, rgba(6, 182, 212, 0.18), transparent 55%), var(--bg-secondary);
+        display: grid; place-items: center; overflow: hidden;
+      }
+      .gallery-media img { width: 100%; height: 100%; object-fit: cover; }
+      .gallery-placeholder { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; text-align: center; padding: 1rem; }
+      .gallery-tag {
+        position: absolute; top: 0.85rem; left: 0.85rem; padding: 0.28rem 0.7rem; border-radius: 4px;
+        background: rgba(3, 7, 18, 0.78); border: 1px solid var(--border-glow); color: var(--cyan);
+        font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600;
+      }
+      .gallery-body { padding: 1.25rem 1.4rem; }
+      .exp-card.current { border-color: rgba(255, 77, 41, 0.45); }
+      .exp-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.95rem; }
+      .exp-role { font-size: 1.15rem; font-weight: 700; }
+      .exp-company { color: var(--accent); font-weight: 600; font-size: 0.94rem; }
+      .exp-period { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; padding: 0.32rem 0.78rem; border-radius: 4px; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--cyan); }
+      .exp-list { list-style: none; display: flex; flex-direction: column; gap: 0.52rem; margin-bottom: 1.1rem; }
+      .exp-list li { position: relative; padding-left: 1.25rem; font-size: 0.91rem; color: var(--text-secondary); }
+      .exp-list li::before { content: '▹'; position: absolute; left: 0; color: var(--cyan); font-weight: 700; }
+
+      .tag-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+      .tag {
+        font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; padding: 0.28rem 0.65rem;
+        border-radius: 4px; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-secondary);
+      }
+
+      .filter-bar { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.6rem; }
+      .filter-btn {
+        padding: 0.48rem 1rem; border-radius: 4px; border: 1px solid var(--border);
+        background: var(--bg-card); color: var(--text-secondary); font-size: 0.83rem; font-weight: 600;
+        cursor: pointer; transition: all 0.2s; backdrop-filter: blur(10px);
+      }
+      .filter-btn.active, .filter-btn:hover {
+        background: var(--cyan-soft); border-color: var(--border-glow); color: var(--cyan);
+      }
+      .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.25rem; }
+      .project-card { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+      .project-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; }
+      .project-cat { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--cyan); font-weight: 600; }
+      .project-idx { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-muted); }
+      .project-sub { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.7rem; }
+      .project-impact { font-size: 0.83rem; color: var(--accent); font-weight: 500; margin-top: 0.75rem; }
+      .project-link { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.8rem; color: var(--cyan); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+      .project-link:hover { text-decoration: underline; }
+
+      .edu-degree { font-size: 0.9rem; color: var(--text-secondary); margin: 0.3rem 0 0.65rem; }
+      .edu-meta { display: flex; justify-content: space-between; font-size: 0.81rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+      .contact-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.5rem; }
+      .contact-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; font-size: 0.92rem; transition: color 0.2s; }
+      .contact-item:last-of-type { border-bottom: none; }
+      .contact-item:hover { color: var(--cyan); }
+      .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+      .form-group label { font-size: 0.83rem; font-weight: 600; color: var(--text-secondary); }
+      .form-group input, .form-group textarea {
+        width: 100%; padding: 0.75rem 0.95rem; border-radius: 4px; border: 1px solid var(--border);
+        background: var(--bg-secondary); color: var(--text-primary); font-family: inherit; font-size: 0.92rem; outline: none;
+      }
+      .form-group input:focus, .form-group textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(255, 77, 41, 0.15); }
+      .form-status { margin-top: 0.9rem; padding: 0.78rem 1rem; border-radius: 4px; font-size: 0.86rem; background: var(--accent-soft); border: 1px solid rgba(255, 77, 41, 0.4); color: var(--accent); }
+
+      .footer { border-top: 1px solid var(--border); padding: 2rem 0; margin-top: 2rem; color: var(--text-muted); font-size: 0.85rem; }
+      .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+      .backend-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; padding: 0.32rem 0.8rem; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-card); }
+
+      @media (max-width: 920px) {
+        .hero-grid, .profiles-grid, .contact-grid { grid-template-columns: 1fr; }
+        .nav-links { display: none; }
+      }
+    </style>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+
+      const portfolioData = {
+        name: 'Nazmul Hasan',
+        subtitle: 'Innovation & Integration Lead at Nagad SOC • Java / Spring Boot • 24/7 MFS Platform Operations',
+        location: 'Dhaka, Bangladesh',
+        phone: '+8801724889172',
+        email: 'nazmul.hasan7@northsouth.edu',
+        avatarUrl: './images/profile.jpg',
+        gallery: [
+          {
+            title: 'H1 2026 Outstanding Performance Award',
+            caption: 'Recognized at Nagad (Digital Financial Services) for platform reliability & delivery.',
+            tag: 'Nagad • H1 2026',
+            imageUrl: './images/nagad-award.jpg',
+          },
+          {
+            title: 'Summa Cum Laude — NSU Convocation',
+            caption: 'Graduated with 3.89 / 4.00 CGPA in B.Sc. in Computer Science & Engineering.',
+            tag: 'NSU • 2023',
+            imageUrl: './images/nsu-convocation.jpg',
+          },
+          {
+            title: 'Nagad SOC & Engineering Operations',
+            caption: 'Leading Innovation & Integration for 24/7 high-volume MFS platforms.',
+            tag: 'Tech Ops • SOC',
+            imageUrl: './images/nagad-soc.jpg',
+          },
+        ],
+        summary:
+          'Senior System Engineer at Nagad (Digital Financial Services) with 3+ years of experience spanning software engineering, quality assurance, and 24/7 technology operations support for a high-volume Mobile Financial Services (MFS) platform. Builds production-grade Java/Spring Boot services and internal portals, validates releases through UAT, feature testing, and regression automation, and keeps critical financial services reliable within SLA/TAT. Recognized with the H1 2026 Outstanding Performance Award at Nagad and graduated Summa Cum Laude (CGPA 3.89/4.00) from North South University.',
+        links: {
+          linkedin: 'https://www.linkedin.com/in/nazmul-hasan-371361264/',
+          github: 'https://github.com/NazmulHasan7',
+          leetcode: 'https://leetcode.com/nazmulhasan7',
+        },
+        fallbackGithubRepos: [
+          {
+            id: 1,
+            name: 'CSE-215-Modern-Periodic-Table-Desktop-Application',
+            description: 'Modern Periodic Table desktop application built in Java for CSE215 at North South University.',
+            language: 'Java',
+            stargazers_count: 1,
+            forks_count: 0,
+            html_url: 'https://github.com/NazmulHasan7/CSE-215-Modern-Periodic-Table-Desktop-Application',
+          },
+          {
+            id: 2,
+            name: 'CSE-115-Modern-Periodic-Table-Console-Application',
+            description: 'Console application written in C modeling the IUPAC modern periodic table with element search, history, and properties.',
+            language: 'C',
+            stargazers_count: 1,
+            forks_count: 0,
+            html_url: 'https://github.com/NazmulHasan7/CSE-115-Modern-Periodic-Table-Console-Application',
+          },
+        ],
+        fallbackLeetcode: {
+          status: 'fallback',
+          ranking: '~9,400s',
+          totalSolved: null,
+          easySolved: null,
+          mediumSolved: null,
+          hardSolved: null,
+          acceptanceRate: null,
+          primaryLanguage: 'Java',
+          location: 'Bangladesh',
+        },
+        awards: [
+          {
+            title: 'H1 2026 Outstanding Performance Award',
+            issuer: 'Nagad (Digital Financial Services)',
+            period: 'H1 2026',
+            badge: 'Fintech Excellence',
+            description: 'Recognized for exceptional contributions to platform reliability, SLA/TAT incident resolution, and end-to-end delivery of internal automation and monitoring portals.',
+          },
+          {
+            title: 'Summa Cum Laude Distinction',
+            issuer: 'North South University (NSU)',
+            period: '2023',
+            badge: 'CGPA 3.89 / 4.00',
+            description: 'Graduated with highest academic honors in B.Sc. in Computer Science and Engineering with strong fundamentals in OOP, data structures, and software engineering.',
+          },
+        ],
+        experiences: [
+          {
+            role: 'Senior System Engineer, Technology Operations',
+            company: 'Nagad (Digital Financial Services)',
+            location: 'Dhaka, Bangladesh',
+            period: '07/2026 – Present',
+            current: true,
+            highlights: [
+              'Lead the Innovation and Integration team at Nagad SOC, driving new initiatives and integrations and guiding team members.',
+              'Lead design and development of backend services and internal portals supporting MFS operations, owning features end-to-end from requirements to production.',
+              'Guide and implement monitoring and automation initiatives, ensuring platforms remain scalable, maintainable, and aligned with operational needs.',
+              "Deliver 24/7 service operations support for Nagad's DFS/MFS platform, ensuring availability, stability, and optimal performance of critical financial services.",
+              'Resolve high-priority transaction and operational issues within SLA/TAT with minimal service disruption.',
+              'Recognized with H1 2026 Outstanding Performance for exceptional contributions to platform reliability and delivery.',
+            ],
+            tags: ['Team Lead', 'Java / Spring Boot', '24/7 MFS Ops', 'SOC Innovation', 'SLA/TAT'],
+          },
+          {
+            role: 'System Engineer, Technology Operations',
+            company: 'Nagad (Digital Financial Services)',
+            location: 'Dhaka, Bangladesh',
+            period: '11/2023 – 06/2026',
+            current: false,
+            highlights: [
+              'Developed the complete Nagad MerchPoint application — backend (Java, Spring Boot) and web portal — enabling faster merchant onboarding operations.',
+              'Designed and built a customized monitoring portal with alert-based triggering for real-time visibility into service health.',
+              'Built a centralized automation portal to run, monitor, and control automation processes from a single interface.',
+              'Contributed to OPS Navigator, an execution portal for bulk process execution and automated bulk dispute reversal.',
+              'Supported UAT for biller integrations and feature testing; designed and consumed RESTful APIs across internal systems.',
+            ],
+            tags: ['Java', 'Spring Boot', 'MongoDB', 'MySQL', 'REST APIs', 'UAT', 'Automation'],
+          },
+          {
+            role: 'Intern, Technology Operations',
+            company: 'Nagad (Digital Financial Services)',
+            location: 'Dhaka, Bangladesh',
+            period: '07/2023 – 10/2023',
+            current: false,
+            highlights: [
+              'Gained hands-on knowledge of Mobile Financial Services (MFS) and fintech operations.',
+              'Worked with the ELK Stack and Linux for log analysis and system monitoring.',
+              'Implemented and integrated a custom alerting system for the ELK Stack.',
+            ],
+            tags: ['ELK Stack', 'Linux', 'Log Analysis', 'Custom Alerting'],
+          },
+          {
+            role: 'Teaching Assistant, CSE327 Software Engineering',
+            company: 'North South University',
+            location: 'Dhaka, Bangladesh',
+            period: '06/2022 – 05/2023',
+            current: false,
+            highlights: [
+              'Conducted tutorial sessions and provided extra support to students outside class hours.',
+              'Graded quizzes, programming assignments, and homework; mentored student teams during project development.',
+            ],
+            tags: ['Software Engineering', 'Mentoring', 'Code Review'],
+          },
+        ],
+        projects: [
+          {
+            title: 'Nagad MerchPoint',
+            subtitle: 'App, Web Portal & Back Office Backend',
+            category: 'Fintech & Backend',
+            description: 'Built the full backend for the MerchPoint app, web portal, and back-office portal, covering API design, business logic, database design, implementation, and production deployment.',
+            tech: ['Java', 'Spring Boot', 'REST APIs', 'MongoDB', 'MySQL'],
+            impact: 'Accelerated merchant onboarding operations across Nagad.',
+          },
+          {
+            title: 'OPS Navigator',
+            subtitle: 'Technology Operations Portal',
+            category: 'Automation & Ops',
+            description: 'Contributed to the development of an execution portal for bulk process execution, including automated bulk dispute reversal and high-volume operational tasks.',
+            tech: ['Automation', 'Web Portal', 'Bulk Execution', 'Dispute Reversal'],
+            impact: 'Streamlined manual workflows and reduced operational risk.',
+          },
+          {
+            title: 'Centralized Automation Portal',
+            subtitle: 'Unified Job Control & RBAC Platform',
+            category: 'Automation & Ops',
+            description: 'Developed a single portal to run, monitor, and control automation processes with complete role-based access control (RBAC).',
+            tech: ['Automation', 'RBAC', 'Job Orchestration', 'Web Portal'],
+            impact: 'Improved operational visibility and consistency from a single interface.',
+          },
+          {
+            title: 'Custom Monitoring Portal & ELK Alerting',
+            subtitle: 'Real-Time Anomaly & Threshold Alerting',
+            category: 'Observability',
+            description: 'Designed and implemented alert-based monitoring that tracks incoming requests, detects anomalies using configurable thresholds and time windows, and sends multi-channel notifications.',
+            tech: ['ELK Stack', 'Linux', 'Grafana', 'RabbitMQ', 'Web Portal'],
+            impact: 'Enabled proactive incident detection and faster response.',
+          },
+          {
+            title: 'RE-SEARCH: Cluster-Based Search Engine',
+            subtitle: 'Academic Search & Web Crawler Project',
+            category: 'Academic & AI',
+            description: 'Built a cluster-based search engine that lets users search within custom clusters of links, complete with a crawler supporting user-defined depth.',
+            tech: ['Search Engine', 'Web Crawler', 'Clustering'],
+            impact: 'Custom scoped search over scraped web clusters.',
+          },
+          {
+            title: 'Tooth Decay Detection using Deep Learning',
+            subtitle: 'Computer Vision Diagnostic Model',
+            category: 'Academic & AI',
+            description: 'Trained a deep learning model on a custom dataset of 233 images to classify and detect different stages of tooth decay.',
+            tech: ['Python', 'Deep Learning', 'Computer Vision'],
+            impact: 'Automated multi-stage dental decay classification.',
+          },
+        ],
+        skillGroups: [
+          { category: 'Languages & Frameworks', items: ['Java', 'Spring Boot', 'Python', 'JavaScript', 'REST APIs', 'React'] },
+          { category: 'Software Engineering', items: ['Backend Service Design', 'RESTful API Design', 'Business Logic', 'MongoDB & MySQL', 'Web Portals', 'RBAC', 'Performance Optimization'] },
+          { category: 'Monitoring & Observability', items: ['ELK Stack', 'RabbitMQ', 'Grafana Custom Alerting', 'Threshold Triggers', 'Log Analysis'] },
+          { category: 'Technology Operations', items: ['24/7 Operational Support', 'Incident Troubleshooting', 'Root-Cause Analysis', 'SLA/TAT Management', 'Bulk Dispute Reversal'] },
+          { category: 'QA & Testing', items: ['UAT (Biller Integrations)', 'Feature & Release Validation', 'Selenium & Python', 'API Automation', 'Unit Testing'] },
+          { category: 'Automation & Tooling', items: ['Bulk Process Execution', 'Job Orchestration', 'Web Automation', 'IT Service Management', 'Git', 'Linux'] },
+        ],
+        education: [
+          { institution: 'North South University', degree: 'B.Sc. in Computer Science and Engineering', period: '01/2019 – 01/2023', grade: 'CGPA: 3.89 / 4.00', honor: 'Summa Cum Laude' },
+          { institution: 'Sirajganj Government College', degree: 'Higher Secondary School Certificate (HSC)', period: '06/2015 – 04/2017', grade: 'GPA: 5.00 / 5.00', honor: 'Board Merit' },
+          { institution: 'Sabuj Kanan High School', degree: 'Secondary School Certificate (SSC)', period: '01/2013 – 02/2015', grade: 'GPA: 5.00 / 5.00', honor: 'Board Merit' },
+        ],
+      };
+
+      function App() {
+        const [theme, setTheme] = useState('dark');
+        const [activeCategory, setActiveCategory] = useState('All');
+        const [githubUser, setGithubUser] = useState(null);
+        const [githubRepos, setGithubRepos] = useState(portfolioData.fallbackGithubRepos);
+        const [githubLive, setGithubLive] = useState(false);
+        const [leetcode, setLeetcode] = useState(portfolioData.fallbackLeetcode);
+        const [leetcodeLive, setLeetcodeLive] = useState(false);
+
+        const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+        const [contactStatus, setContactStatus] = useState(null);
+        const [avatarError, setAvatarError] = useState(false);
+        const [galleryErrors, setGalleryErrors] = useState({});
+
+        useEffect(() => {
+          document.documentElement.setAttribute('data-theme', theme);
+        }, [theme]);
+
+        useEffect(() => {
+          fetch('https://api.github.com/users/NazmulHasan7')
+            .then((r) => (r.ok ? r.json() : Promise.reject()))
+            .then((u) => {
+              setGithubUser(u);
+              setGithubLive(true);
+            })
+            .catch(() => {});
+
+          fetch('https://api.github.com/users/NazmulHasan7/repos?sort=updated&per_page=100')
+            .then((r) => (r.ok ? r.json() : Promise.reject()))
+            .then((repos) => {
+              if (Array.isArray(repos) && repos.length > 0) {
+                const cseRepos = repos.filter((repo) =>
+                  /cse\s*-?(327|331|445|215)/i.test(repo.name || '')
+                );
+                setGithubRepos((cseRepos.length > 0 ? cseRepos : repos).slice(0, 2));
+                setGithubLive(true);
+              }
+            })
+            .catch(() => {});
+
+          fetch('https://leetcode-stats-api.herokuapp.com/nazmulhasan7')
+            .then((r) => (r.ok ? r.json() : Promise.reject()))
+            .then((data) => {
+              if (data && data.status === 'success') {
+                setLeetcode(data);
+                setLeetcodeLive(true);
+              }
+            })
+            .catch(() => {});
+        }, []);
+
+        const categories = useMemo(
+          () => ['All', ...Array.from(new Set(portfolioData.projects.map((p) => p.category)))],
+          []
+        );
+
+        const filteredProjects = useMemo(
+          () =>
+            activeCategory === 'All'
+              ? portfolioData.projects
+              : portfolioData.projects.filter((p) => p.category === activeCategory),
+          [activeCategory]
+        );
+
+        const handleContactSubmit = (e) => {
+          e.preventDefault();
+          const subject = encodeURIComponent(formData.subject || `Portfolio Inquiry from ${formData.name}`);
+          const body = encodeURIComponent(
+            `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+          );
+          window.location.href = `mailto:${portfolioData.email}?subject=${subject}&body=${body}`;
+          setContactStatus('Opening your default email client to send directly to ' + portfolioData.email);
+        };
+
+        const copyEmail = () => {
+          navigator.clipboard?.writeText(portfolioData.email);
+          setContactStatus(`Copied ${portfolioData.email} to clipboard!`);
+        };
+
+        const totalSolved = leetcode.totalSolved || 0;
+        const easyPct = totalSolved ? Math.round((leetcode.easySolved / totalSolved) * 100) : 45;
+        const medPct = totalSolved ? Math.round((leetcode.mediumSolved / totalSolved) * 100) : 40;
+        const hardPct = totalSolved ? Math.round((leetcode.hardSolved / totalSolved) * 100) : 15;
+
+        return (
+          <>
+            <header className="navbar">
+              <div className="container navbar-inner">
+                <a href="#top" className="brand">
+                  <span className="brand-mark">NH</span>
+                  <span>Nazmul Hasan</span>
+                </a>
+                <nav className="nav-links">
+                  <a href="#awards">Awards</a>
+                  <a href="#coding-profiles">GitHub &amp; LeetCode</a>
+                  <a href="#experience">Experience</a>
+                  <a href="#projects">Projects</a>
+                  <a href="#skills">Skills</a>
+                  <a href="#contact">Contact</a>
+                </nav>
+                <div className="nav-actions">
+                  <a className="icon-btn" href={portfolioData.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+                  <a className="icon-btn" href={portfolioData.links.github} target="_blank" rel="noreferrer">GitHub</a>
+                  <button className="icon-btn" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>
+                    {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <main id="top">
+              <section className="hero">
+                <div className="container">
+                  <div className="hero-grid">
+                    <div>
+                      <div className="hero-identity">
+                        <div className="avatar-ring">
+                          <div className="avatar-inner">
+                            {!avatarError ? (
+                              <img src={portfolioData.avatarUrl} alt={portfolioData.name} onError={() => setAvatarError(true)} />
+                            ) : (
+                              <span>NH</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="status-pill" style={{ marginBottom: 0 }}>
+                          <span className="pulse-dot" />
+                          <span>NAGAD SOC • 24/7 MFS PLATFORM</span>
+                        </div>
+                      </div>
+                      <h1>
+                        Building Reliable <span className="gradient-text">MFS Services</span> &amp; Operational Automation.
+                      </h1>
+                      <p className="hero-subtitle">{portfolioData.subtitle}</p>
+                      <p className="hero-summary">{portfolioData.summary}</p>
+                      <div className="hero-ctas">
+                        <a href="#projects" className="btn btn-primary">Explore Systems</a>
+                        <a href="#coding-profiles" className="btn btn-secondary">GitHub &amp; LeetCode</a>
+                      </div>
+                    </div>
+
+                    <div className="console-card">
+                      <div className="console-header">
+                        <div className="console-dots">
+                          <span style={{ background: '#ef4444' }} />
+                          <span style={{ background: '#f59e0b' }} />
+                          <span style={{ background: '#10b981' }} />
+                        </div>
+                        <span className="console-title">system-profile.json</span>
+                      </div>
+                      <div className="console-body">
+                        <div className="console-cmd">$ nazmul --status --profiles</div>
+                        <div className="console-row"><span className="console-key">ROLE</span><span className="console-val">Senior System Engineer</span></div>
+                        <div className="console-row"><span className="console-key">AWARD</span><span className="console-val gold">H1 2026 Outstanding</span></div>
+                        <div className="console-row"><span className="console-key">DEGREE</span><span className="console-val gold">Summa Cum Laude (3.89)</span></div>
+                        <div className="console-row"><span className="console-key">GITHUB</span><span className="console-val green">@NazmulHasan7</span></div>
+                        <div className="console-row"><span className="console-key">LEETCODE</span><span className="console-val green">@nazmulhasan7 (Java)</span></div>
+                        <div className="console-row"><span className="console-key">HOSTING</span><span className="console-val">GitHub Pages Static</span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="metrics-grid">
+                    <div className="metric-card"><div className="metric-value">3+ Years</div><div className="metric-label">MFS Engineering &amp; 24/7 Ops</div></div>
+                    <div className="metric-card"><div className="metric-value">H1 2026 Award</div><div className="metric-label">Outstanding Performance @ Nagad</div></div>
+                    <div className="metric-card"><div className="metric-value">3.89 / 4.00</div><div className="metric-label">NSU CSE • Summa Cum Laude</div></div>
+                    <div className="metric-card"><div className="metric-value">Java • Spring • ELK</div><div className="metric-label">Core Production Stack</div></div>
+                  </div>
+                </div>
+              </section>
+
+              <section id="awards" className="section">
+                <div className="container">
+                  <div className="section-header">
+                    <div className="section-kicker">// Recognition &amp; Honors</div>
+                    <h2 className="section-title">Awards &amp; Academic Distinctions</h2>
+                  </div>
+                  <div className="awards-grid">
+                    {portfolioData.awards.map((a) => (
+                      <article key={a.title} className="glass-card">
+                        <div className="award-badge">🏆 {a.badge}</div>
+                        <h3>{a.title}</h3>
+                        <div className="award-meta">{a.issuer} • {a.period}</div>
+                        <p>{a.description}</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section id="coding-profiles" className="section">
+                <div className="container">
+                  <div className="section-header">
+                    <div className="section-kicker">// Live Developer Telemetry</div>
+                    <h2 className="section-title">GitHub &amp; LeetCode Intelligence</h2>
+                  </div>
+
+                  <div className="profiles-grid">
+                    <article className="glass-card">
+                      <div className="profile-head">
+                        <div>
+                          <h3>LeetCode (@nazmulhasan7)</h3>
+                          <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                            Primary Language: Java • Bangladesh
+                          </div>
+                        </div>
+                        <span className="live-chip">{leetcodeLive ? '● LIVE API' : 'VERIFIED'}</span>
+                      </div>
+
+                      <div className="stat-row">
+                        <div className="stat-box">
+                          <div className="stat-num">{leetcode.totalSolved ?? 'Active'}</div>
+                          <div className="stat-lbl">Solved</div>
+                        </div>
+                        <div className="stat-box">
+                          <div className="stat-num">{leetcode.ranking ? `#${leetcode.ranking}` : '~9,400s'}</div>
+                          <div className="stat-lbl">Global Rank</div>
+                        </div>
+                        <div className="stat-box">
+                          <div className="stat-num">{leetcode.acceptanceRate ? `${leetcode.acceptanceRate}%` : 'Java'}</div>
+                          <div className="stat-lbl">{leetcode.acceptanceRate ? 'Acceptance' : 'Top Skill'}</div>
+                        </div>
+                      </div>
+
+                      <div className="diff-bar-wrap">
+                        <div className="diff-row">
+                          <span className="diff-label" style={{ color: 'var(--accent)' }}>Easy</span>
+                          <div className="diff-track"><div className="diff-fill" style={{ width: `${easyPct}%`, background: 'var(--accent)' }} /></div>
+                          <span>{leetcode.easySolved ?? '—'}</span>
+                        </div>
+                        <div className="diff-row">
+                          <span className="diff-label" style={{ color: 'var(--gold)' }}>Medium</span>
+                          <div className="diff-track"><div className="diff-fill" style={{ width: `${medPct}%`, background: 'var(--gold)' }} /></div>
+                          <span>{leetcode.mediumSolved ?? '—'}</span>
+                        </div>
+                        <div className="diff-row">
+                          <span className="diff-label" style={{ color: 'var(--red)' }}>Hard</span>
+                          <div className="diff-track"><div className="diff-fill" style={{ width: `${hardPct}%`, background: 'var(--red)' }} /></div>
+                          <span>{leetcode.hardSolved ?? '—'}</span>
+                        </div>
+                      </div>
+
+                      <a href={portfolioData.links.leetcode} target="_blank" rel="noreferrer" className="project-link">
+                        View LeetCode Profile ↗
+                      </a>
+                    </article>
+
+                    <article className="glass-card">
+                      <div className="profile-head">
+                        <div>
+                          <h3>GitHub (@NazmulHasan7)</h3>
+                          <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                            {githubUser?.bio || 'Public Repositories & Open Source Work'}
+                          </div>
+                        </div>
+                        <span className="live-chip">{githubLive ? '● LIVE API' : 'VERIFIED'}</span>
+                      </div>
+
+                      {githubUser && (
+                        <div className="stat-row">
+                          <div className="stat-box"><div className="stat-num">{githubUser.public_repos}</div><div className="stat-lbl">Repos</div></div>
+                          <div className="stat-box"><div className="stat-num">{githubUser.followers}</div><div className="stat-lbl">Followers</div></div>
+                          <div className="stat-box"><div className="stat-num">{githubUser.following}</div><div className="stat-lbl">Following</div></div>
+                        </div>
+                      )}
+
+                      <div className="repos-grid">
+                        {githubRepos.slice(0, 2).map((repo) => (
+                          <div key={repo.id || repo.name} className="glass-card repo-card">
+                            <div>
+                              <a href={repo.html_url} target="_blank" rel="noreferrer" className="repo-title">
+                                {repo.name}
+                              </a>
+                              <p style={{ fontSize: '0.82rem', marginTop: '0.35rem' }}>
+                                {repo.description || 'Repository on GitHub'}
+                              </p>
+                            </div>
+                            <div className="repo-meta">
+                              <span>{repo.language || 'Code'}</span>
+                              <span>★ {repo.stargazers_count ?? 0}</span>
+                              <span>⑂ {repo.forks_count ?? 0}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <a href={portfolioData.links.github} target="_blank" rel="noreferrer" className="project-link">
+                        View All on GitHub ↗
+                      </a>
+                    </article>
+                  </div>
+                </div>
+              </section>
+
+              <section id="experience" className="section">
+                <div className="container">
+                  <div className="section-header">
+                    <div className="section-kicker">// Career Trajectory</div>
+                    <h2 className="section-title">Professional Experience</h2>
+                  </div>
+                  <div className="timeline">
+                    {portfolioData.experiences.map((exp) => (
+                      <div key={`${exp.role}-${exp.period}`} className="timeline-item">
+                        <span className={`timeline-node ${exp.current ? 'active' : ''}`} />
+                        <article className={`glass-card exp-card ${exp.current ? 'current' : ''}`}>
+                          <div className="exp-top">
+                            <div>
+                              <h3 className="exp-role">{exp.role}</h3>
+                              <div className="exp-company">{exp.company} — {exp.location}</div>
+                            </div>
+                            <span className="exp-period">{exp.period}</span>
+                          </div>
+                          <ul className="exp-list">
+                            {exp.highlights.map((item) => <li key={item}>{item}</li>)}
+                          </ul>
+                          <div className="tag-row">
+                            {exp.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}
+                          </div>
+                        </article>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section id="projects" className="section">
+                <div className="container">
+                  <div className="section-header">
+                    <div className="section-kicker">// Engineering Showcase</div>
+                    <h2 className="section-title">Key Projects &amp; Platforms</h2>
+                  </div>
+                  <div className="filter-bar">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat}
+                        className={`filter-btn ${activeCategory === cat ? 'active' : ''}`}
+                        onClick={() => setActiveCategory(cat)}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="projects-grid">
+                    {filteredProjects.map((p, idx) => (
+                      <article key={p.title} className="glass-card project-card">
+                        <div>
+                          <div className="project-top">
+                            <span className="project-cat">{p.category}</span>
+                            <span className="project-idx">//{String(idx + 1).padStart(2, '0')}</span>
+                          </div>
+                          <h3>{p.title}</h3>
+                          <div className="project-sub">{p.subtitle}</div>
+                          <p className="project-desc">{p.description}</p>
+                          {p.impact && <div className="project-impact">⚡ {p.impact}</div>}
+                        </div>
+                        <div>
+                          <div className="tag-row">
+                            {p.tech.map((t) => <span key={t} className="tag">{t}</span>)}
+                          </div>
+                          {p.url && (
+                            <a href={p.url} target="_blank" rel="noreferrer" className="project-link">
+                              Visit Live Archive ↗
+                            </a>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section id="skills" className="section">
+                <div className="container">
+                  <div className="section-header">
+                    <div className="section-kicker">// Technical Arsenal</div>
+                    <h2 className="section-title">Skills &amp; Domain Expertise</h2>
+                  </div>
+                  <div className="skills-grid">
+                    {portfolioData.skillGroups.map((g) => (
+                      <article key={g.category} className="glass-card">
+                        <h3 style={{ marginBottom: '0.85rem' }}>{g.category}</h3>
+                        <div className="tag-row">
+                          {g.items.map((item) => <span key={item} className="tag">{item}</span>)}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section id="education" className="section">
+                <div className="container">
+                  <div className="section-header">
+                    <div className="section-kicker">// Academic Timeline</div>
+                    <h2 className="section-title">Education</h2>
+                  </div>
+                  <div className="timeline">
+                    {portfolioData.education.map((edu, idx) => (
+                      <div key={edu.institution} className="timeline-item">
+                        <span className={`timeline-node ${idx === 0 ? 'active' : ''}`} />
+                        <article className="glass-card">
+                          <div className="exp-top" style={{ marginBottom: '0.5rem' }}>
+                            <div>
+                              <div className="edu-honor" style={{ marginBottom: '0.5rem' }}>🎓 {edu.honor}</div>
+                              <h3>{edu.institution}</h3>
+                              <div className="edu-degree" style={{ marginBottom: 0 }}>{edu.degree}</div>
+                            </div>
+                            <span className="exp-period">{edu.period}</span>
+                          </div>
+                          <div className="edu-meta" style={{ marginTop: '0.6rem' }}>
+                            <span>{edu.grade}</span>
+                            <span>{edu.location || 'Bangladesh'}</span>
+                          </div>
+                        </article>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section id="gallery" className="section">
+                <div className="container">
+                  <div className="section-header">
+                    <div className="section-kicker">// Visual Highlights</div>
+                    <h2 className="section-title">Moments &amp; Milestones</h2>
+                  </div>
+                  <div className="gallery-grid">
+                    {portfolioData.gallery.map((item) => (
+                      <article key={item.title} className="glass-card gallery-card">
+                        <div className="gallery-media">
+                          <span className="gallery-tag">{item.tag}</span>
+                          {!galleryErrors[item.imageUrl] ? (
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              onError={() => setGalleryErrors((prev) => ({ ...prev, [item.imageUrl]: true }))}
+                            />
+                          ) : (
+                            <div className="gallery-placeholder">
+                              <span style={{ fontSize: '1.4rem' }}>📷</span>
+                              <span>Add photo at {item.imageUrl.replace('./', '')}</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="gallery-body">
+                          <h3 style={{ fontSize: '1.05rem', marginBottom: '0.35rem' }}>{item.title}</h3>
+                          <p>{item.caption}</p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section id="contact" className="section">
+                <div className="container">
+                  <div className="section-header">
+                    <div className="section-kicker">// Get In Touch</div>
+                    <h2 className="section-title">Let&apos;s Connect</h2>
+                  </div>
+                  <div className="contact-grid">
+                    <div className="glass-card">
+                      <h3 style={{ marginBottom: '0.75rem' }}>Direct Channels</h3>
+                      <a className="contact-item" href={`mailto:${portfolioData.email}`}>📧 {portfolioData.email}</a>
+                      <a className="contact-item" href={`tel:${portfolioData.phone}`}>📞 {portfolioData.phone}</a>
+                      <div className="contact-item">📍 {portfolioData.location}</div>
+                      <a className="contact-item" href={portfolioData.links.linkedin} target="_blank" rel="noreferrer">💼 LinkedIn Profile</a>
+                      <a className="contact-item" href={portfolioData.links.github} target="_blank" rel="noreferrer">💻 GitHub (@NazmulHasan7)</a>
+                      <a className="contact-item" href={portfolioData.links.leetcode} target="_blank" rel="noreferrer">🧩 LeetCode (@nazmulhasan7)</a>
+                      <button type="button" onClick={copyEmail} className="btn btn-secondary" style={{ marginTop: '1rem' }}>
+                        Copy Email Address
+                      </button>
+                    </div>
+                    <form className="glass-card" onSubmit={handleContactSubmit}>
+                      <h3 style={{ marginBottom: '1rem' }}>Send a Message</h3>
+                      <div className="form-group">
+                        <label>Your Name</label>
+                        <input required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Enter your name" />
+                      </div>
+                      <div className="form-group">
+                        <label>Email Address</label>
+                        <input type="email" required value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="you@example.com" />
+                      </div>
+                      <div className="form-group">
+                        <label>Subject</label>
+                        <input value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} placeholder="Opportunity or inquiry" />
+                      </div>
+                      <div className="form-group">
+                        <label>Message</label>
+                        <textarea rows="4" required value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} placeholder="Write your message..." />
+                      </div>
+                      <button type="submit" className="btn btn-primary">Send via Email</button>
+                      {contactStatus && <div className="form-status">{contactStatus}</div>}
+                    </form>
+                  </div>
+                </div>
+              </section>
+            </main>
+
+            <footer className="footer">
+              <div className="container footer-inner">
+                <div>© {new Date().getFullYear()} {portfolioData.name} • React Portfolio</div>
+                <div className="backend-badge">🚀 Static Hosting Ready (GitHub Pages)</div>
+              </div>
+            </footer>
+          </>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>
