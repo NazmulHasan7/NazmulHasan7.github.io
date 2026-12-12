@@ -1162,6 +1162,18 @@ textarea,
   border-color: var(--accent);
 }
 
+.form-group input.input-invalid,
+.form-group textarea.input-invalid {
+  border-color: var(--red);
+}
+
+.field-error {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--red);
+  margin-top: 0.15rem;
+}
+
 .form-status {
   margin-top: 0.85rem;
   padding: 0.7rem 0.95rem;

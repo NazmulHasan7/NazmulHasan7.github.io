@@ -220,6 +220,8 @@
       .form-group label { font-size: 0.83rem; font-weight: 600; color: var(--text-secondary); }
       .form-group input, .form-group textarea { width: 100%; padding: 0.7rem 0.9rem; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); font-size: 0.92rem; outline: none; }
       .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+      .form-group input.input-invalid, .form-group textarea.input-invalid { border-color: var(--red); }
+      .field-error { font-size: 0.78rem; font-weight: 500; color: var(--red); margin-top: 0.15rem; }
       .form-status { margin-top: 0.85rem; padding: 0.7rem 0.95rem; border-radius: 4px; font-size: 0.86rem; background: var(--accent-soft); border: 1px solid var(--border-glow); color: var(--accent); }
 
       .footer { border-top: 1px solid var(--border); backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg-primary) 82%, transparent); padding: 1.5rem 0; margin-top: 2rem; color: var(--text-secondary); font-size: 0.86rem; }
@@ -446,6 +448,7 @@
         const [lcLoading, setLcLoading] = useState(false);
         const [leetcodeLive, setLeetcodeLive] = useState(false);
         const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+        const [formErrors, setFormErrors] = useState({});
         const [contactStatus, setContactStatus] = useState(null);
         const [avatarError, setAvatarError] = useState(false);
         const [galleryErrors, setGalleryErrors] = useState({});
@@ -577,8 +580,26 @@
 
         const handleContactSubmit = (e) => {
           e.preventDefault();
-          const subject = encodeURIComponent(formData.subject || `Portfolio Inquiry from ${formData.name}`);
-          const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`);
+          const errors = {};
+          const nameTrimmed = formData.name.trim();
+          const emailTrimmed = formData.email.trim();
+          const subjectTrimmed = formData.subject.trim();
+          const msgTrimmed = formData.message.trim();
+
+          if (nameTrimmed.length < 2) errors.name = 'Please enter your name (at least 2 characters).';
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) errors.email = 'Please enter a valid email address.';
+          if (subjectTrimmed.length > 0 && subjectTrimmed.length < 3) errors.subject = 'Subject must be at least 3 characters.';
+          if (msgTrimmed.length < 10) errors.message = 'Please enter a message of at least 10 characters.';
+
+          if (Object.keys(errors).length > 0) {
+            setFormErrors(errors);
+            setContactStatus(null);
+            return;
+          }
+
+          setFormErrors({});
+          const subject = encodeURIComponent(subjectTrimmed || `Portfolio Inquiry from ${nameTrimmed}`);
+          const body = encodeURIComponent(`Name: ${nameTrimmed}\nEmail: ${emailTrimmed}\n\n${msgTrimmed}`);
           window.location.href = `mailto:${portfolioData.email}?subject=${subject}&body=${body}`;
           setContactStatus(`Opening your email client to send directly to ${portfolioData.email}.`);
         };
@@ -803,7 +824,6 @@
                         <article className="glass-card">
                           <div className="exp-top" style={{ marginBottom: '0.5rem' }}>
                             <div>
-                              <div className="edu-honor" style={{ marginBottom: '0.45rem' }}>🎓 {edu.honor}</div>
                               <h3>{edu.institution}</h3>
                               <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{edu.degree}</div>
                             </div>
@@ -858,12 +878,50 @@
                       <a className="contact-item" href={portfolioData.links.github} target="_blank" rel="noreferrer">💻 GitHub (@NazmulHasan7)</a>
                       <a className="contact-item" href={portfolioData.links.leetcode} target="_blank" rel="noreferrer">🧩 LeetCode (@nazmulhasan7)</a>
                     </div>
-                    <form className="glass-card" onSubmit={handleContactSubmit}>
+                    <form className="glass-card" onSubmit={handleContactSubmit} noValidate>
                       <h3 style={{ marginBottom: '0.95rem' }}>Send a Message</h3>
-                      <div className="form-group"><label>Your Name</label><input required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Enter your name" /></div>
-                      <div className="form-group"><label>Email Address</label><input type="email" required value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="you@example.com" /></div>
-                      <div className="form-group"><label>Subject</label><input value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} placeholder="Opportunity or inquiry" /></div>
-                      <div className="form-group"><label>Message</label><textarea rows="4" required value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} placeholder="Write your message..." /></div>
+                      <div className="form-group">
+                        <label>Your Name</label>
+                        <input
+                          className={formErrors.name ? 'input-invalid' : ''}
+                          value={formData.name}
+                          onChange={(e) => { setFormData({ ...formData, name: e.target.value }); if (formErrors.name) setFormErrors({ ...formErrors, name: null }); }}
+                          placeholder="Enter your name"
+                        />
+                        {formErrors.name && <span className="field-error">{formErrors.name}</span>}
+                      </div>
+                      <div className="form-group">
+                        <label>Email Address</label>
+                        <input
+                          type="email"
+                          className={formErrors.email ? 'input-invalid' : ''}
+                          value={formData.email}
+                          onChange={(e) => { setFormData({ ...formData, email: e.target.value }); if (formErrors.email) setFormErrors({ ...formErrors, email: null }); }}
+                          placeholder="you@example.com"
+                        />
+                        {formErrors.email && <span className="field-error">{formErrors.email}</span>}
+                      </div>
+                      <div className="form-group">
+                        <label>Subject</label>
+                        <input
+                          className={formErrors.subject ? 'input-invalid' : ''}
+                          value={formData.subject}
+                          onChange={(e) => { setFormData({ ...formData, subject: e.target.value }); if (formErrors.subject) setFormErrors({ ...formErrors, subject: null }); }}
+                          placeholder="Opportunity or inquiry"
+                        />
+                        {formErrors.subject && <span className="field-error">{formErrors.subject}</span>}
+                      </div>
+                      <div className="form-group">
+                        <label>Message</label>
+                        <textarea
+                          rows="4"
+                          className={formErrors.message ? 'input-invalid' : ''}
+                          value={formData.message}
+                          onChange={(e) => { setFormData({ ...formData, message: e.target.value }); if (formErrors.message) setFormErrors({ ...formErrors, message: null }); }}
+                          placeholder="Write your message..."
+                        />
+                        {formErrors.message && <span className="field-error">{formErrors.message}</span>}
+                      </div>
                       <button type="submit" className="btn btn-primary">Send via Email</button>
                       {contactStatus && <div className="form-status">{contactStatus}</div>}
                     </form>

@@ -128,6 +128,7 @@ export default function App() {
   const [leetcodeLive, setLeetcodeLive] = useState(false);
 
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+  const [formErrors, setFormErrors] = useState({});
   const [contactStatus, setContactStatus] = useState(null);
   const [avatarError, setAvatarError] = useState(false);
   const [galleryErrors, setGalleryErrors] = useState({});
@@ -326,9 +327,35 @@ export default function App() {
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(formData.subject || `Portfolio Inquiry from ${formData.name}`);
+    const errors = {};
+    const nameTrimmed = formData.name.trim();
+    const emailTrimmed = formData.email.trim();
+    const subjectTrimmed = formData.subject.trim();
+    const msgTrimmed = formData.message.trim();
+
+    if (nameTrimmed.length < 2) {
+      errors.name = 'Please enter your name (at least 2 characters).';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
+      errors.email = 'Please enter a valid email address.';
+    }
+    if (subjectTrimmed.length > 0 && subjectTrimmed.length < 3) {
+      errors.subject = 'Subject must be at least 3 characters.';
+    }
+    if (msgTrimmed.length < 10) {
+      errors.message = 'Please enter a message of at least 10 characters.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      setContactStatus(null);
+      return;
+    }
+
+    setFormErrors({});
+    const subject = encodeURIComponent(subjectTrimmed || `Portfolio Inquiry from ${nameTrimmed}`);
     const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+      `Name: ${nameTrimmed}\nEmail: ${emailTrimmed}\n\n${msgTrimmed}`
     );
     window.location.href = `mailto:${portfolioData.email}?subject=${subject}&body=${body}`;
     setContactStatus(`Opening your email client to send directly to ${portfolioData.email}.`);
@@ -538,7 +565,7 @@ export default function App() {
                       Problem Solving Breakdown &amp; 52-Week Heatmap
                     </div>
                   </div>
-                  <span className="live-chip">{leetcodeLive ? '● LIVE API' : 'VERIFIED'}</span>
+                  <span className="live-chip">{leetcodeLive ? '● LIVE' : 'VERIFIED'}</span>
                 </div>
 
                 <div className="stat-row">
@@ -616,7 +643,7 @@ export default function App() {
                       {githubUser?.bio || 'Contributions & 52-Week Activity Heatmap'}
                     </div>
                   </div>
-                  <span className="live-chip">{githubLive ? '● LIVE API' : 'HEATMAP'}</span>
+                  <span className="live-chip">{githubLive ? '● LIVE' : 'HEATMAP'}</span>
                 </div>
 
                 <div className="stat-row">
@@ -801,10 +828,6 @@ export default function App() {
                   <article className="glass-card">
                     <div className="exp-top" style={{ marginBottom: '0.5rem' }}>
                       <div>
-                        <div className="edu-honor" style={{ marginBottom: '0.45rem' }}>
-                          <GraduationCap size={13} />
-                          <span>{edu.honor}</span>
-                        </div>
                         <h3>{edu.institution}</h3>
                         <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{edu.degree}</div>
                       </div>
@@ -901,23 +924,65 @@ export default function App() {
                 </a>
               </div>
 
-              <form className="glass-card" onSubmit={handleContactSubmit}>
+              <form className="glass-card" onSubmit={handleContactSubmit} noValidate>
                 <h3 style={{ marginBottom: '0.95rem' }}>Send a Message</h3>
                 <div className="form-group">
                   <label htmlFor="name">Your Name</label>
-                  <input id="name" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Enter your name" />
+                  <input
+                    id="name"
+                    className={formErrors.name ? 'input-invalid' : ''}
+                    value={formData.name}
+                    onChange={(e) => {
+                      setFormData({ ...formData, name: e.target.value });
+                      if (formErrors.name) setFormErrors({ ...formErrors, name: null });
+                    }}
+                    placeholder="Enter your name"
+                  />
+                  {formErrors.name && <span className="field-error">{formErrors.name}</span>}
                 </div>
                 <div className="form-group">
                   <label htmlFor="email">Email Address</label>
-                  <input id="email" type="email" required value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="you@example.com" />
+                  <input
+                    id="email"
+                    type="email"
+                    className={formErrors.email ? 'input-invalid' : ''}
+                    value={formData.email}
+                    onChange={(e) => {
+                      setFormData({ ...formData, email: e.target.value });
+                      if (formErrors.email) setFormErrors({ ...formErrors, email: null });
+                    }}
+                    placeholder="you@example.com"
+                  />
+                  {formErrors.email && <span className="field-error">{formErrors.email}</span>}
                 </div>
                 <div className="form-group">
                   <label htmlFor="subject">Subject</label>
-                  <input id="subject" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} placeholder="Opportunity or inquiry" />
+                  <input
+                    id="subject"
+                    className={formErrors.subject ? 'input-invalid' : ''}
+                    value={formData.subject}
+                    onChange={(e) => {
+                      setFormData({ ...formData, subject: e.target.value });
+                      if (formErrors.subject) setFormErrors({ ...formErrors, subject: null });
+                    }}
+                    placeholder="Opportunity or inquiry"
+                  />
+                  {formErrors.subject && <span className="field-error">{formErrors.subject}</span>}
                 </div>
                 <div className="form-group">
                   <label htmlFor="message">Message</label>
-                  <textarea id="message" rows={4} required value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} placeholder="Write your message..." />
+                  <textarea
+                    id="message"
+                    rows={4}
+                    className={formErrors.message ? 'input-invalid' : ''}
+                    value={formData.message}
+                    onChange={(e) => {
+                      setFormData({ ...formData, message: e.target.value });
+                      if (formErrors.message) setFormErrors({ ...formErrors, message: null });
+                    }}
+                    placeholder="Write your message..."
+                  />
+                  {formErrors.message && <span className="field-error">{formErrors.message}</span>}
                 </div>
                 <button type="submit" className="btn btn-primary">
                   <Send size={15} />
