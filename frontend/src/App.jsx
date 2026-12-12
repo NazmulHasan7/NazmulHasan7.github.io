@@ -131,6 +131,7 @@ export default function App() {
   const [contactStatus, setContactStatus] = useState(null);
   const [avatarError, setAvatarError] = useState(false);
   const [galleryErrors, setGalleryErrors] = useState({});
+  const [previewImage, setPreviewImage] = useState(null);
 
   const [termInput, setTermInput] = useState('');
   const [termHistory, setTermHistory] = useState([
@@ -143,6 +144,15 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (!previewImage) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setPreviewImage(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [previewImage]);
 
   useEffect(() => {
     fetch(`https://github-contributions-api.jogruber.de/v4/NazmulHasan7?y=${ghYear}`)
@@ -369,8 +379,15 @@ export default function App() {
           <div className="container">
             <div className="hero-grid">
               <div>
-                {/* <div className="hero-identity">
-                  <div className="avatar-ring">
+                <div className="hero-identity">
+                  <div
+                    className="avatar-ring"
+                    onClick={() =>
+                      !avatarError &&
+                      setPreviewImage({ src: portfolioData.avatarUrl, title: portfolioData.name })
+                    }
+                    title={!avatarError ? 'Click to preview photo' : undefined}
+                  >
                     <div className="avatar-inner">
                       {!avatarError ? (
                         <img
@@ -383,11 +400,14 @@ export default function App() {
                       )}
                     </div>
                   </div>
-                  <div className="status-pill">
-                    <span className="pulse-dot" />
-                    <span>NAGAD SOC • 24/7 MFS PLATFORM</span>
+                  <div>
+                    <div className="hero-name">{portfolioData.name}</div>
+                    <div className="status-pill">
+                      <span className="pulse-dot" />
+                      <span>Senior System Engineer @ Nagad</span>
+                    </div>
                   </div>
-                </div> */}
+                </div>
 
                 <h1>
                   Building Reliable <span className="gradient-text">Backend Services</span> and Operational Automations
@@ -812,7 +832,14 @@ export default function App() {
             <div className="gallery-grid">
               {portfolioData.gallery.map((item) => (
                 <article key={item.title} className="glass-card gallery-card">
-                  <div className="gallery-media">
+                  <div
+                    className="gallery-media"
+                    onClick={() =>
+                      !galleryErrors[item.imageUrl] &&
+                      setPreviewImage({ src: item.imageUrl, title: item.title })
+                    }
+                    title={!galleryErrors[item.imageUrl] ? 'Click to preview full image' : undefined}
+                  >
                     <span className="gallery-tag">{item.tag}</span>
                     {!galleryErrors[item.imageUrl] ? (
                       <img
@@ -908,6 +935,20 @@ export default function App() {
           <div>© {new Date().getFullYear()} • Developed with ❤️ by {portfolioData.name}</div>
         </div>
       </footer>
+
+      {previewImage && (
+        <div className="lightbox-backdrop" onClick={() => setPreviewImage(null)}>
+          <div className="lightbox-box" onClick={(e) => e.stopPropagation()}>
+            <img src={previewImage.src} alt={previewImage.title} className="lightbox-img" />
+            <div className="lightbox-bar">
+              <span>{previewImage.title}</span>
+              <button type="button" className="lightbox-close" onClick={() => setPreviewImage(null)}>
+                Close (Esc)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

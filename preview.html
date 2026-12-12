@@ -84,10 +84,10 @@
       .hero { padding: 4rem 0 3rem; }
       .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; align-items: start; }
       .hero-identity { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.15rem; }
-      .avatar-ring { width: 88px; height: 88px; border-radius: 4px; padding: 2px; background: linear-gradient(135deg, var(--nagad-orange), var(--nagad-red)); flex-shrink: 0; }
+      .avatar-ring { width: 96px; height: 96px; border-radius: 4px; padding: 2px; background: linear-gradient(135deg, var(--nagad-orange), var(--nagad-red)); flex-shrink: 0; cursor: pointer; }
       .hero-name { font-size: 1.45rem; font-weight: 700; color: var(--text-primary); line-height: 1.2; margin-bottom: 0.35rem; }
       .avatar-inner { width: 100%; height: 100%; border-radius: 3px; background: var(--bg-secondary); display: grid; place-items: center; overflow: hidden; font-weight: 700; font-size: 1.35rem; color: var(--accent); }
-      .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+      .avatar-inner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transform: scale(2.4); transform-origin: 51% 20%; }
       .status-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.36rem 0.85rem; border-radius: 4px; background: var(--accent-soft); border: 1px solid rgba(255, 77, 41, 0.4); color: var(--accent); font-size: 0.78rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
       .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
       .hero h1 { font-size: clamp(1.45rem, 2.3vw, 1.95rem); font-weight: 700; letter-spacing: -0.015em; line-height: 1.22; margin-bottom: 0.85rem; }
@@ -199,8 +199,15 @@
       .project-link:hover { text-decoration: underline; }
 
       .gallery-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-      .gallery-media { position: relative; height: 195px; border-bottom: 1px solid var(--border); background: var(--bg-secondary); display: grid; place-items: center; overflow: hidden; }
-      .gallery-media img { width: 100%; height: 100%; object-fit: cover; }
+      .gallery-media { position: relative; height: 280px; border-bottom: 1px solid var(--border); background: var(--bg-secondary); display: grid; place-items: center; overflow: hidden; cursor: pointer; }
+      .gallery-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; transition: transform 0.2s ease; }
+      .gallery-media:hover img { transform: scale(1.03); }
+      .lightbox-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(5, 7, 12, 0.88); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 1.5rem; }
+      .lightbox-box { position: relative; max-width: 92vw; max-height: 90vh; background: var(--bg-secondary); border: 1px solid var(--border-glow); border-radius: 6px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; }
+      .lightbox-img { max-width: 88vw; max-height: 78vh; object-fit: contain; border-radius: 4px; display: block; }
+      .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.9rem; color: var(--text-primary); }
+      .lightbox-close { padding: 0.3rem 0.75rem; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); cursor: pointer; font-weight: 600; }
+      .lightbox-close:hover { border-color: var(--accent); color: var(--accent); }
       .gallery-placeholder { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; text-align: center; padding: 1rem; }
       .gallery-tag { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.22rem 0.6rem; border-radius: 4px; background: rgba(7, 9, 14, 0.85); border: 1px solid var(--border-glow); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 600; }
       .gallery-body { padding: 1.15rem 1.25rem; }
@@ -442,6 +449,7 @@
         const [contactStatus, setContactStatus] = useState(null);
         const [avatarError, setAvatarError] = useState(false);
         const [galleryErrors, setGalleryErrors] = useState({});
+        const [previewImage, setPreviewImage] = useState(null);
 
         const [termInput, setTermInput] = useState('');
         const [termHistory, setTermHistory] = useState([
@@ -452,6 +460,12 @@
         const termEndRef = useRef(null);
 
         useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
+        useEffect(() => {
+          if (!previewImage) return;
+          const onKey = (e) => { if (e.key === 'Escape') setPreviewImage(null); };
+          window.addEventListener('keydown', onKey);
+          return () => window.removeEventListener('keydown', onKey);
+        }, [previewImage]);
 
         useEffect(() => {
           fetch(`https://github-contributions-api.jogruber.de/v4/NazmulHasan7?y=${ghYear}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((data) => {
@@ -599,14 +613,18 @@
                   <div className="hero-grid">
                     <div>
                       <div className="hero-identity">
-                        <div className="avatar-ring">
+                        <div
+                          className="avatar-ring"
+                          onClick={() => !avatarError && setPreviewImage({ src: portfolioData.avatarUrl, title: portfolioData.name })}
+                          title={!avatarError ? 'Click to preview photo' : undefined}
+                        >
                           <div className="avatar-inner">
                             {!avatarError ? <img src={portfolioData.avatarUrl} alt={portfolioData.name} onError={() => setAvatarError(true)} /> : <span>NH</span>}
                           </div>
                         </div>
                         <div>
                           <div className="hero-name">{portfolioData.name}</div>
-                          <div className="status-pill"><span className="pulse-dot" /><span>Senior System Engineer • 24/7 MFS Platform</span></div>
+                          <div className="status-pill"><span className="pulse-dot" /><span>Senior System Engineer @ Nagad</span></div>
                         </div>
                       </div>
                       <h1>Building Reliable <span className="gradient-text">Backend Services</span> and Operational Automations.</h1>
@@ -805,7 +823,11 @@
                   <div className="gallery-grid">
                     {portfolioData.gallery.map((item) => (
                       <article key={item.title} className="glass-card gallery-card">
-                        <div className="gallery-media">
+                        <div
+                          className="gallery-media"
+                          onClick={() => !galleryErrors[item.imageUrl] && setPreviewImage({ src: item.imageUrl, title: item.title })}
+                          title={!galleryErrors[item.imageUrl] ? 'Click to preview full image' : undefined}
+                        >
                           <span className="gallery-tag">{item.tag}</span>
                           {!galleryErrors[item.imageUrl] ? (
                             <img src={item.imageUrl} alt={item.title} onError={() => setGalleryErrors((prev) => ({ ...prev, [item.imageUrl]: true }))} />
@@ -855,6 +877,18 @@
                 <div>© {new Date().getFullYear()} • Developed with ❤️ by {portfolioData.name}</div>
               </div>
             </footer>
+
+            {previewImage && (
+              <div className="lightbox-backdrop" onClick={() => setPreviewImage(null)}>
+                <div className="lightbox-box" onClick={(e) => e.stopPropagation()}>
+                  <img src={previewImage.src} alt={previewImage.title} className="lightbox-img" />
+                  <div className="lightbox-bar">
+                    <span>{previewImage.title}</span>
+                    <button type="button" className="lightbox-close" onClick={() => setPreviewImage(null)}>Close (Esc)</button>
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         );
       }
