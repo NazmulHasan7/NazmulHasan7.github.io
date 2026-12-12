@@ -89,7 +89,7 @@
       .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
       .status-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.36rem 0.85rem; border-radius: 4px; background: var(--accent-soft); border: 1px solid rgba(255, 77, 41, 0.4); color: var(--accent); font-size: 0.78rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
       .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-      .hero h1 { font-size: clamp(2.15rem, 4.1vw, 3.3rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 0.85rem; }
+      .hero h1 { font-size: clamp(1.75rem, 3vw, 2.45rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 0.85rem; }
       .gradient-text { background: linear-gradient(120deg, var(--nagad-orange), var(--nagad-red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
       .hero-subtitle { font-size: 1.02rem; color: var(--text-primary); margin-bottom: 0.8rem; font-weight: 500; }
       .hero-summary { color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 1.5rem; }
@@ -214,7 +214,7 @@
       .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
       .form-status { margin-top: 0.85rem; padding: 0.7rem 0.95rem; border-radius: 4px; font-size: 0.86rem; background: var(--accent-soft); border: 1px solid var(--border-glow); color: var(--accent); }
 
-      .footer { border-top: 1px solid var(--border); padding: 1.75rem 0; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.84rem; }
+      .footer { border-top: 1px solid var(--border); backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg-primary) 82%, transparent); padding: 1.5rem 0; margin-top: 2rem; color: var(--text-secondary); font-size: 0.86rem; }
       .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
       .backend-badge { display: inline-flex; align-items: center; gap: 0.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 0.28rem 0.7rem; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-card); }
 
@@ -605,7 +605,7 @@
                         </div>
                         <div className="status-pill"><span className="pulse-dot" /><span>NAGAD SOC • 24/7 MFS PLATFORM</span></div>
                       </div>
-                      <h1>Building Reliable <span className="gradient-text">MFS Services</span> &amp; Operational Automation.</h1>
+                      <h1>Building Reliable <span className="gradient-text">Backend Services</span> &amp; Operational Automations.</h1>
                       <p className="hero-subtitle">{portfolioData.subtitle}</p>
                       <p className="hero-summary">{portfolioData.summary}</p>
                       <div className="hero-ctas">

@@ -253,10 +253,10 @@ textarea,
 }
 
 .hero h1 {
-  font-size: clamp(2.15rem, 4.1vw, 3.3rem);
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   margin-bottom: 0.85rem;
 }
 
@@ -1098,10 +1098,12 @@ textarea,
 
 .footer {
   border-top: 1px solid var(--border);
-  padding: 1.75rem 0;
-  margin-top: 1.5rem;
-  color: var(--text-muted);
-  font-size: 0.84rem;
+  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
+  padding: 1.5rem 0;
+  margin-top: 2rem;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
 }
 
 .footer-inner {

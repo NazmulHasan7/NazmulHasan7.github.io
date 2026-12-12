@@ -390,7 +390,7 @@ export default function App() {
                 </div> */}
 
                 <h1>
-                  Building Reliable <span className="gradient-text">MFS Services</span> &amp; Operational Automation.
+                  Building Reliable <span className="gradient-text">Backend Services</span> and Operational Automations
                 </h1>
 
                 <p className="hero-subtitle">{portfolioData.subtitle}</p>
