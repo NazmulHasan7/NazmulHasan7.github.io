@@ -204,12 +204,20 @@ textarea,
 }
 
 .avatar-ring {
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   border-radius: 4px;
   padding: 2px;
   background: linear-gradient(135deg, var(--nagad-orange), var(--nagad-red));
   flex-shrink: 0;
+}
+
+.hero-name {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
 }
 
 .avatar-inner {
@@ -253,10 +261,10 @@ textarea,
 }
 
 .hero h1 {
-  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
   margin-bottom: 0.85rem;
 }
 

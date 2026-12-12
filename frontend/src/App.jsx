@@ -420,7 +420,7 @@ export default function App() {
                     <span style={{ background: '#f59e0b' }} />
                     <span style={{ background: '#10b981' }} />
                   </div>
-                  <span className="terminal-title">nazmul@nagad-soc:~</span>
+                  <span className="terminal-title">nazmul@portfolio:~</span>
                 </div>
 
                 <div className="terminal-quick">
