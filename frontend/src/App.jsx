@@ -436,9 +436,9 @@ export default function App() {
                   </div>
                 </div>
 
-                <h1>
+                {/* <h1>
                   Building Reliable <span className="gradient-text">Backend Services</span> and Operational Automations
-                </h1>
+                </h1> */}
 
                 <p className="hero-subtitle">{portfolioData.subtitle}</p>
                 <p className="hero-summary">{portfolioData.summary}</p>
