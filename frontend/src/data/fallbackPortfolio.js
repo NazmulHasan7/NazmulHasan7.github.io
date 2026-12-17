@@ -5,7 +5,7 @@ export const fallbackPortfolio = {
   subtitle: 'Innovation & Integration Lead at Nagad SOC • Java / Spring Boot • 24/7 MFS Platform Operations',
   location: 'Dhaka, Bangladesh',
   email: 'nazmul.hasan7@northsouth.edu',
-  contactEmail: 'nhnazmulhasan085@gmail.com',
+  contactEmail: 'hasannazmul9172@gmail.com',
   avatarUrl: './images/profile.jpg',
   gallery: [
     {
