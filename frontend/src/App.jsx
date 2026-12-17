@@ -128,6 +128,7 @@ export default function App() {
 
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [formErrors, setFormErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
   const [contactStatus, setContactStatus] = useState(null);
   const [avatarError, setAvatarError] = useState(false);
   const [galleryErrors, setGalleryErrors] = useState({});
@@ -324,7 +325,7 @@ export default function App() {
     return portfolioData.projects.filter((p) => p.category === activeCategory);
   }, [activeCategory]);
 
-  const handleContactSubmit = (e) => {
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
     const errors = {};
     const nameTrimmed = formData.name.trim();
@@ -352,12 +353,41 @@ export default function App() {
     }
 
     setFormErrors({});
-    const subject = encodeURIComponent(subjectTrimmed || `Portfolio Inquiry from ${nameTrimmed}`);
-    const body = encodeURIComponent(
-      `Name: ${nameTrimmed}\nEmail: ${emailTrimmed}\n\n${msgTrimmed}`
-    );
-    window.location.href = `mailto:${portfolioData.contactEmail}?subject=${subject}&body=${body}`;
-    setContactStatus(`Opening your email client to send directly to ${portfolioData.contactEmail}.`);
+    setSubmitting(true);
+    setContactStatus(null);
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${portfolioData.contactEmail}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: nameTrimmed,
+          email: emailTrimmed,
+          _subject: subjectTrimmed || `Portfolio Inquiry from ${nameTrimmed}`,
+          message: msgTrimmed,
+          _template: 'table',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.success === 'false' || data.success === false) {
+        throw new Error(data.message || 'Failed to send message');
+      }
+      setContactStatus({
+        type: 'success',
+        text: `Message sent directly to ${portfolioData.contactEmail}!`,
+      });
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (err) {
+      setContactStatus({
+        type: 'error',
+        text: err.message || `Could not send automatically. Please email ${portfolioData.contactEmail} directly.`,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -979,11 +1009,22 @@ export default function App() {
                   />
                   {formErrors.message && <span className="field-error">{formErrors.message}</span>}
                 </div>
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
                   <Send size={15} />
-                  <span>Send via Email</span>
+                  <span>{submitting ? 'Sending...' : 'Send Message'}</span>
                 </button>
-                {contactStatus && <div className="form-status">{contactStatus}</div>}
+                {contactStatus && (
+                  <div
+                    className="form-status"
+                    style={
+                      contactStatus.type === 'error'
+                        ? { borderColor: 'var(--red)', color: 'var(--red)', background: 'rgba(239, 68, 68, 0.1)' }
+                        : undefined
+                    }
+                  >
+                    {contactStatus.text}
+                  </div>
+                )}
               </form>
             </div>
           </div>
