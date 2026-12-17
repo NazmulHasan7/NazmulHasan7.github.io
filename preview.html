@@ -247,8 +247,8 @@
         name: 'Nazmul Hasan',
         subtitle: 'Innovation & Integration Lead at Nagad SOC • Java / Spring Boot • 24/7 MFS Platform Operations',
         location: 'Dhaka, Bangladesh',
-        phone: '+8801724889172',
         email: 'nazmul.hasan7@northsouth.edu',
+        contactEmail: 'nhnazmulhasan085@gmail.com',
         avatarUrl: './images/profile.jpg',
         gallery: [
           { title: 'H1 2026 Outstanding Performance Award', caption: 'Recognized at Nagad (Digital Financial Services) for platform reliability & delivery.', tag: 'Nagad • H1 2026', imageUrl: './images/nagad-award.jpg' },
@@ -562,7 +562,7 @@
           else if (cmd === 'projects') out = portfolioData.projects.map((p, i) => `0${i + 1}. ${p.title} (${p.category})`).join('\n');
           else if (cmd === 'leetcode') out = `LeetCode @nazmulhasan7 | Solved: ${leetcode.totalSolved ?? 'Active'} | Rank: ${leetcode.ranking ? `#${leetcode.ranking}` : '~9,400s'} | Language: Java`;
           else if (cmd === 'github') out = `GitHub @NazmulHasan7 | Public Repos: ${githubUser?.public_repos ?? 'Active'} | Followers: ${githubUser?.followers ?? '—'}`;
-          else if (cmd === 'contact') out = `Email: ${portfolioData.email}\nPhone: ${portfolioData.phone}\nLinkedIn: ${portfolioData.links.linkedin}`;
+          else if (cmd === 'contact') out = `Email: ${portfolioData.email}\nLinkedIn: ${portfolioData.links.linkedin}`;
           setTermHistory((prev) => [...prev, { cmd: rawCmd.trim(), out }]);
         };
 
@@ -600,8 +600,8 @@
           setFormErrors({});
           const subject = encodeURIComponent(subjectTrimmed || `Portfolio Inquiry from ${nameTrimmed}`);
           const body = encodeURIComponent(`Name: ${nameTrimmed}\nEmail: ${emailTrimmed}\n\n${msgTrimmed}`);
-          window.location.href = `mailto:${portfolioData.email}?subject=${subject}&body=${body}`;
-          setContactStatus(`Opening your email client to send directly to ${portfolioData.email}.`);
+          window.location.href = `mailto:${portfolioData.contactEmail}?subject=${subject}&body=${body}`;
+          setContactStatus(`Opening your email client to send directly to ${portfolioData.contactEmail}.`);
         };
 
         return (
@@ -872,7 +872,6 @@
                     <div className="glass-card">
                       <h3 style={{ marginBottom: '0.75rem' }}>Direct Channels</h3>
                       <a className="contact-item" href={`mailto:${portfolioData.email}`}>📧 {portfolioData.email}</a>
-                      <a className="contact-item" href={`tel:${portfolioData.phone}`}>📞 {portfolioData.phone}</a>
                       <div className="contact-item">📍 {portfolioData.location}</div>
                       <a className="contact-item" href={portfolioData.links.linkedin} target="_blank" rel="noreferrer">💼 LinkedIn Profile</a>
                       <a className="contact-item" href={portfolioData.links.github} target="_blank" rel="noreferrer">💻 GitHub (@NazmulHasan7)</a>

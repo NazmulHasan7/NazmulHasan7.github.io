@@ -10,7 +10,6 @@ import {
   Mail,
   MapPin,
   Moon,
-  Phone,
   Send,
   Sun,
   Terminal,
@@ -295,7 +294,7 @@ export default function App() {
     } else if (cmd === 'github') {
       out = `GitHub @NazmulHasan7 | Public Repos: ${githubUser?.public_repos ?? 'Active'} | Followers: ${githubUser?.followers ?? '—'}`;
     } else if (cmd === 'contact') {
-      out = `Email: ${portfolioData.email}\nPhone: ${portfolioData.phone}\nLinkedIn: ${portfolioData.links.linkedin}`;
+      out = `Email: ${portfolioData.email}\nLinkedIn: ${portfolioData.links.linkedin}`;
     }
 
     setTermHistory((prev) => [...prev, { cmd: rawCmd.trim(), out }]);
@@ -357,8 +356,8 @@ export default function App() {
     const body = encodeURIComponent(
       `Name: ${nameTrimmed}\nEmail: ${emailTrimmed}\n\n${msgTrimmed}`
     );
-    window.location.href = `mailto:${portfolioData.email}?subject=${subject}&body=${body}`;
-    setContactStatus(`Opening your email client to send directly to ${portfolioData.email}.`);
+    window.location.href = `mailto:${portfolioData.contactEmail}?subject=${subject}&body=${body}`;
+    setContactStatus(`Opening your email client to send directly to ${portfolioData.contactEmail}.`);
   };
 
   return (
@@ -901,10 +900,6 @@ export default function App() {
                 <a className="contact-item" href={`mailto:${portfolioData.email}`}>
                   <Mail size={17} />
                   <span>{portfolioData.email}</span>
-                </a>
-                <a className="contact-item" href={`tel:${portfolioData.phone}`}>
-                  <Phone size={17} />
-                  <span>{portfolioData.phone}</span>
                 </a>
                 <div className="contact-item">
                   <MapPin size={17} />

@@ -4,8 +4,8 @@ export const fallbackPortfolio = {
   title: 'Senior System Engineer & Backend Architect',
   subtitle: 'Innovation & Integration Lead at Nagad SOC • Java / Spring Boot • 24/7 MFS Platform Operations',
   location: 'Dhaka, Bangladesh',
-  phone: '+8801724889172',
   email: 'nazmul.hasan7@northsouth.edu',
+  contactEmail: 'nhnazmulhasan085@gmail.com',
   avatarUrl: './images/profile.jpg',
   gallery: [
     {
